@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thuê kênh: Nhiệm vụ, Task & Thuật ngữ | Module 04</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0078D4;
+      --primary-dark: #005A9E;
+      --secondary: #00BCF2;
+      --accent: #FFB900;
+      --success: #107C10;
+      --danger: #D83B01;
+      --dark: #050F1E;
+      --dark-2: #0D1F3C;
+      --gray-1: #F5F8FC;
+      --gray-2: #EEF2F7;
+      --gray-3: #D1DCE8;
+      --text: #1A202C;
+      --text-light: #4A5568;
+      --text-muted: #718096;
+      --shadow-sm: 0 2px 12px rgba(0,120,212,.07);
+      --shadow-md: 0 8px 32px rgba(0,120,212,.13);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --tr: all .3s cubic-bezier(.4,0,.2,1);
+    }
+    *,*::before,*::after { margin:0; padding:0; box-sizing:border-box }
+    html { scroll-behavior:smooth }
+    body { font-family:'Inter',sans-serif; background:var(--gray-1); color:var(--text); overflow-x:hidden; -webkit-font-smoothing:antialiased }
+
+    /* NAV */
+    .top-nav { position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(5,15,30,.92); backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,.07); padding:0 32px; height:60px; display:flex; align-items:center; justify-content:space-between; gap:16px }
+    .nav-left { display:flex; align-items:center; gap:12px }
+    .nav-back { display:flex; align-items:center; gap:8px; color:rgba(255,255,255,.6); text-decoration:none; font-size:14px; font-weight:500; padding:6px 12px; border-radius:8px; transition:var(--tr) }
+    .nav-back:hover { color:white; background:rgba(255,255,255,.08) }
+    .nav-sep { color:rgba(255,255,255,.2) }
+    .nav-title { color:rgba(255,255,255,.75); font-size:14px; font-weight:600 }
+    .nav-right { display:flex; gap:8px }
+    .nav-btn { display:flex; align-items:center; gap:6px; color:rgba(255,255,255,.55); text-decoration:none; font-size:13px; font-weight:500; padding:7px 14px; border-radius:8px; border:1px solid rgba(255,255,255,.1); transition:var(--tr) }
+    .nav-btn:hover { color:white; border-color:rgba(255,255,255,.25); background:rgba(255,255,255,.07) }
+    .nav-btn.prim { background:var(--primary); border-color:var(--primary); color:white }
+    .nav-btn.prim:hover { background:var(--primary-dark) }
+
+    /* HERO */
+    .hero { position:relative; background:linear-gradient(140deg,#050F1E 0%,#0D1F3C 50%,#0A3D1A 100%); padding:100px 24px 72px; overflow:hidden; text-align:center }
+    .hero::before { content:''; position:absolute; inset:0; background-image:linear-gradient(rgba(16,124,16,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(16,124,16,.06) 1px,transparent 1px); background-size:50px 50px }
+    .hero::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 600px 400px at 60% 40%,rgba(16,124,16,.2) 0%,transparent 70%),radial-gradient(ellipse 400px 300px at 20% 65%,rgba(0,120,212,.13) 0%,transparent 60%); pointer-events:none }
+    .hero-inner { position:relative; z-index:2; max-width:760px; margin:0 auto }
+    .module-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(16,124,16,.2); border:1px solid rgba(16,124,16,.4); border-radius:50px; padding:7px 18px; font-size:12px; font-weight:700; letter-spacing:1px; color:#86EFAC; margin-bottom:28px; text-transform:uppercase; animation:fadeUp .6s ease both }
+    .hero h1 { font-size:clamp(28px,4.5vw,52px); font-weight:900; letter-spacing:-1.5px; line-height:1.1; margin-bottom:20px; background:linear-gradient(90deg,#fff 0%,#BBF7D0 60%,#4ADE80 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; animation:fadeUp .6s ease .1s both }
+    .hero .subtitle { font-size:17px; color:rgba(255,255,255,.6); line-height:1.65; margin-bottom:40px; animation:fadeUp .6s ease .2s both }
+    .hero-meta { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; animation:fadeUp .6s ease .3s both }
+    .meta-chip { display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); border-radius:50px; padding:8px 18px; font-size:13px; color:rgba(255,255,255,.7); font-weight:500 }
+
+    /* PAGE */
+    .page { max-width:1100px; margin:0 auto; padding:56px 24px 80px }
+    .block { margin-bottom:52px }
+    .block-label { font-size:11px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px }
+    .block-title { font-size:22px; font-weight:800; color:var(--text); margin-bottom:8px; letter-spacing:-.5px }
+    .block-sub { font-size:14px; color:var(--text-muted); margin-bottom:24px; line-height:1.6 }
+
+    /* INTRO BOX */
+    .intro-box { background:white; border-radius:var(--radius); padding:28px 32px; box-shadow:var(--shadow-sm); border-left:5px solid var(--success) }
+    .intro-box p { font-size:15px; color:var(--text-light); line-height:1.8 }
+    .intro-box strong { color:var(--success) }
+
+    /* CONCEPT CARD */
+    .concept-card { background:white; border-radius:var(--radius); box-shadow:var(--shadow-sm); overflow:hidden; border:1px solid var(--gray-3); margin-bottom:20px }
+    .concept-card-header { background:linear-gradient(135deg,var(--dark),var(--dark-2)); padding:24px 28px; display:flex; align-items:center; gap:18px }
+    .concept-icon-big { width:60px; height:60px; border-radius:16px; background:rgba(16,124,16,.25); border:2px solid rgba(16,124,16,.4); display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0 }
+    .concept-card-header h3 { font-size:19px; font-weight:800; color:white; margin-bottom:5px }
+    .concept-card-header p { font-size:13.5px; color:rgba(255,255,255,.55); line-height:1.55 }
+    .concept-body { padding:24px 28px }
+    .concept-body p { font-size:14px; color:var(--text-light); line-height:1.75; margin-bottom:12px }
+    .concept-body p:last-child { margin-bottom:0 }
+    .concept-body strong { color:var(--text); font-weight:700 }
+
+    /* WHY ROW (3 mục tiêu) */
+    .why-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:20px }
+    .why-card { background:white; border-radius:var(--radius-sm); padding:20px; box-shadow:var(--shadow-sm); border-top:4px solid var(--success) }
+    .why-num { font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:var(--success); margin-bottom:8px }
+    .why-icon { font-size:26px; margin-bottom:8px }
+    .why-title { font-size:14px; font-weight:800; color:var(--text); margin-bottom:6px; line-height:1.35 }
+    .why-text { font-size:13px; color:var(--text-light); line-height:1.6 }
+
+    /* READ ORDER (5 nhóm đọc task) */
+    .read-order { display:flex; flex-direction:column; gap:0; background:white; border-radius:var(--radius); box-shadow:var(--shadow-sm); overflow:hidden; border:1px solid var(--gray-3); margin-bottom:24px }
+    .read-step { display:flex; align-items:flex-start; gap:16px; padding:18px 24px; border-bottom:1px solid var(--gray-2); transition:background .2s; cursor:pointer }
+    .read-step:last-child { border-bottom:none }
+    .read-step:hover { background:var(--gray-1) }
+    .read-step-num { width:36px; height:36px; border-radius:10px; background:var(--success); color:white; font-size:15px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px }
+    .read-step-content { flex:1 }
+    .read-step-title { font-size:14px; font-weight:800; color:var(--text); margin-bottom:5px }
+    .read-step-items { display:flex; flex-wrap:wrap; gap:6px }
+    .read-chip { font-size:12px; color:var(--text-muted); background:var(--gray-1); border:1px solid var(--gray-3); border-radius:20px; padding:3px 10px; font-weight:500 }
+
+    /* TASK TEMPLATE BOX */
+    .task-box { background:var(--dark-2); border-radius:var(--radius-sm); padding:20px 24px; margin-bottom:20px; border:1px solid rgba(255,255,255,.08) }
+    .task-box-label { display:flex; align-items:center; gap:8px; margin-bottom:14px }
+    .task-box-badge { font-size:10px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; padding:3px 9px; border-radius:5px; background:rgba(16,124,16,.25); color:#86EFAC; border:1px solid rgba(16,124,16,.3) }
+    .task-box pre { font-family:'Inter',monospace; font-size:13px; color:rgba(255,255,255,.75); line-height:1.8; white-space:pre-wrap; word-break:break-word }
+    .task-box pre .field-key { color:#7DD3FC; font-weight:700 }
+    .task-box pre .field-val { color:#BBF7D0 }
+    .task-box pre .field-comment { color:rgba(255,255,255,.35); font-style:italic }
+
+    /* SA NOTE LIST */
+    .sa-note-list { background:var(--gray-1); border-radius:10px; padding:16px 20px; margin-bottom:16px }
+    .sa-note-list h5 { font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:var(--text-muted); margin-bottom:12px }
+    .sa-note-list ul { list-style:none; display:flex; flex-direction:column; gap:8px }
+    .sa-note-list li { display:flex; align-items:flex-start; gap:8px; font-size:13.5px; color:var(--text-light); line-height:1.55 }
+    .sa-note-list li::before { content:'→'; color:var(--success); font-weight:800; flex-shrink:0; margin-top:1px }
+
+    /* ISP RESPONSE GRID */
+    .isp-resp-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px }
+    .isp-resp-card { background:white; border-radius:var(--radius-sm); padding:18px; box-shadow:var(--shadow-sm); border-top:4px solid var(--c,var(--primary)) }
+    .isp-resp-icon { font-size:24px; margin-bottom:8px }
+    .isp-resp-title { font-size:13px; font-weight:800; color:var(--text); margin-bottom:6px; line-height:1.3 }
+    .isp-resp-text { font-size:12.5px; color:var(--text-light); line-height:1.6 }
+    .isp-resp-action { margin-top:10px; font-size:12px; font-weight:700; color:var(--c,var(--primary)); display:flex; align-items:center; gap:5px }
+
+    /* TRAINING 4 STEPS */
+    .train-steps { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-bottom:20px }
+    .train-step { background:white; border-radius:var(--radius-sm); padding:20px; box-shadow:var(--shadow-sm); border-left:4px solid var(--primary); display:flex; gap:14px }
+    .train-step-num { width:36px; height:36px; border-radius:50%; background:var(--primary); color:white; font-size:16px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0 }
+    .train-step-title { font-size:14px; font-weight:800; color:var(--text); margin-bottom:5px }
+    .train-step-text { font-size:13px; color:var(--text-light); line-height:1.6 }
+
+    /* TERM CARDS (thuật ngữ) */
+    .term-grid { display:flex; flex-direction:column; gap:14px }
+    .term-card { background:white; border-radius:var(--radius); box-shadow:var(--shadow-sm); overflow:hidden; border:2px solid transparent; transition:box-shadow .3s }
+    .term-card.active { box-shadow:var(--shadow-md) }
+    .term-header { display:flex; align-items:center; gap:16px; padding:20px 26px; cursor:pointer; user-select:none; transition:background .2s }
+    .term-header:hover { background:var(--gray-1) }
+    .term-card.active .term-header { background:var(--gray-1) }
+    .term-icon-wrap { width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0 }
+    .term-meta { flex:1 }
+    .term-label { font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; margin-bottom:3px }
+    .term-title { font-size:16px; font-weight:800; color:var(--text); line-height:1.3 }
+    .term-brief { font-size:13px; color:var(--text-muted); margin-top:2px }
+    .term-toggle { font-size:18px; color:var(--text-muted); transition:transform .3s; flex-shrink:0 }
+    .term-card.active .term-toggle { transform:rotate(180deg) }
+    .term-body { max-height:0; overflow:hidden; transition:max-height .5s cubic-bezier(.4,0,.2,1),opacity .3s ease; opacity:0 }
+    .term-card.active .term-body { max-height:1400px; opacity:1 }
+    .term-body-inner { padding:0 26px 26px }
+
+    /* COMPARE TABLE */
+    .compare-2col { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px }
+    .cmp-col { border-radius:10px; padding:18px 20px }
+    .cmp-col.blue { background:rgba(0,120,212,.06); border:1px solid rgba(0,120,212,.15) }
+    .cmp-col.green { background:rgba(16,124,16,.06); border:1px solid rgba(16,124,16,.2) }
+    .cmp-col.amber { background:rgba(255,185,0,.07); border:1px solid rgba(255,185,0,.25) }
+    .cmp-col.purple { background:rgba(135,100,184,.07); border:1px solid rgba(135,100,184,.2) }
+    .cmp-col-title { font-size:12px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; margin-bottom:10px; display:flex; align-items:center; gap:7px }
+    .cmp-col.blue .cmp-col-title { color:var(--primary-dark) }
+    .cmp-col.green .cmp-col-title { color:var(--success) }
+    .cmp-col.amber .cmp-col-title { color:#8a6000 }
+    .cmp-col.purple .cmp-col-title { color:#5E3F8F }
+    .cmp-body { font-size:13.5px; color:var(--text-light); line-height:1.7 }
+    .cmp-body strong { color:var(--text); font-weight:700 }
+
+    /* BÀNG GIAO TYPES */
+    .handoff-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-bottom:16px }
+    .handoff-card { background:white; border-radius:10px; padding:18px; box-shadow:var(--shadow-sm); border-left:4px solid var(--primary) }
+    .handoff-title { font-size:13px; font-weight:800; color:var(--text); margin-bottom:8px; display:flex; align-items:center; gap:8px }
+    .handoff-tag { font-size:10px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; padding:2px 7px; border-radius:4px; background:rgba(0,120,212,.1); color:var(--primary) }
+    .handoff-list { list-style:none; display:flex; flex-direction:column; gap:6px }
+    .handoff-list li { display:flex; align-items:flex-start; gap:7px; font-size:13px; color:var(--text-light); line-height:1.5 }
+    .handoff-list li::before { content:'•'; color:var(--primary); font-weight:800; flex-shrink:0 }
+
+    /* IMAGE GALLERY */
+    .img-gallery { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-bottom:16px }
+    .img-gallery-item { background:white; border-radius:var(--radius-sm); overflow:hidden; box-shadow:var(--shadow-sm); border:1px solid var(--gray-3); transition:var(--tr) }
+    .img-gallery-item:hover { box-shadow:var(--shadow-md); transform:translateY(-2px) }
+    .section-img-block { padding:12px 14px 8px }
+    .section-img-block img { width:100%; border-radius:6px; display:block; cursor:zoom-in; transition:opacity .2s; border:1px solid var(--gray-2) }
+    .section-img-block img:hover { opacity:.88 }
+    .img-gallery-caption { padding:8px 14px 12px; font-size:12px; font-weight:600; color:var(--text); border-top:1px solid var(--gray-2); background:var(--gray-1) }
+    .img-gallery-sub { font-size:11.5px; color:var(--text-muted); margin-top:2px; font-weight:400 }
+
+    /* TIME MILESTONES */
+    .timeline-row { display:flex; flex-direction:column; gap:0; background:white; border-radius:var(--radius); box-shadow:var(--shadow-sm); overflow:hidden; border:1px solid var(--gray-3) }
+    .tl-item { display:flex; align-items:flex-start; gap:16px; padding:16px 22px; border-bottom:1px solid var(--gray-2) }
+    .tl-item:last-child { border-bottom:none }
+    .tl-dot { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; margin-top:2px }
+    .tl-content-title { font-size:14px; font-weight:800; color:var(--text); margin-bottom:4px }
+    .tl-content-text { font-size:13px; color:var(--text-light); line-height:1.6 }
+
+    /* NOTES & QUOTES */
+    .note-box { background:rgba(0,120,212,.06); border:1px solid rgba(0,120,212,.15); border-radius:10px; padding:14px 18px; margin-top:12px; font-size:13.5px; color:var(--text-light); line-height:1.65 }
+    .note-box strong { color:var(--primary-dark) }
+    .note-box.warning { background:rgba(255,185,0,.07); border-color:rgba(255,185,0,.25) }
+    .note-box.warning strong { color:#8a6000 }
+    .note-box.success { background:rgba(16,124,16,.06); border-color:rgba(16,124,16,.2) }
+    .note-box.success strong { color:var(--success) }
+    .sales-quote { background:linear-gradient(135deg,rgba(255,185,0,.1),rgba(255,185,0,.05)); border:1px solid rgba(255,185,0,.3); border-left:4px solid var(--accent); border-radius:10px; padding:18px 22px; margin-top:12px }
+    .sales-quote-label { font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; color:#8a6000; margin-bottom:8px }
+    .sales-quote blockquote { font-size:14px; color:var(--text); line-height:1.7; font-style:italic }
+    .sales-quote blockquote strong { font-style:normal; color:var(--primary-dark) }
+
+    /* SUMMARY */
+    .summary-card { background:linear-gradient(135deg,var(--dark) 0%,var(--dark-2) 100%); border-radius:var(--radius); padding:40px; color:white; border:1px solid rgba(255,255,255,.07) }
+    .summary-card h3 { font-size:20px; font-weight:800; margin-bottom:8px; letter-spacing:-.3px }
+    .summary-sub { font-size:14px; color:rgba(255,255,255,.55); margin-bottom:28px; line-height:1.6 }
+    .summary-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px }
+    .summary-item { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:20px }
+    .summary-item-icon { font-size:26px; margin-bottom:10px }
+    .summary-item-title { font-size:14px; font-weight:800; color:white; margin-bottom:6px }
+    .summary-item-text { font-size:13px; color:rgba(255,255,255,.5); line-height:1.6 }
+
+    /* BOTTOM NAV */
+    .bottom-nav { display:flex; justify-content:space-between; align-items:center; padding:24px 0 0; border-top:1px solid var(--gray-3); flex-wrap:wrap; gap:12px; margin-top:48px }
+    .bnav-btn { display:flex; align-items:center; gap:10px; padding:12px 22px; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; transition:var(--tr); text-decoration:none; border:2px solid var(--gray-3); color:var(--text-light); background:white }
+    .bnav-btn:hover { border-color:var(--primary); color:var(--primary); transform:translateY(-2px); box-shadow:var(--shadow-sm) }
+    .bnav-btn.next { background:var(--primary); border-color:var(--primary); color:white }
+    .bnav-btn.next:hover { background:var(--primary-dark); box-shadow:0 6px 20px rgba(0,120,212,.4) }
+    .bnav-center { font-size:13px; color:var(--text-muted); font-weight:500 }
+
+    /* LIGHTBOX */
+    .lightbox-overlay { position:fixed; inset:0; z-index:999; background:rgba(5,15,30,.92); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:24px; opacity:0; visibility:hidden; transition:opacity .3s ease,visibility .3s ease }
+    .lightbox-overlay.open { opacity:1; visibility:visible }
+    .lightbox-img-wrap { position:relative; max-width:90vw; max-height:88vh; transform:scale(.88); transition:transform .35s cubic-bezier(.34,1.56,.64,1) }
+    .lightbox-overlay.open .lightbox-img-wrap { transform:scale(1) }
+    .lightbox-img-wrap img { display:block; max-width:90vw; max-height:82vh; border-radius:12px; box-shadow:0 24px 80px rgba(0,0,0,.6); object-fit:contain; background:#0D1F3C; padding:8px; cursor:default }
+    .lightbox-caption { text-align:center; margin-top:12px; font-size:13px; color:rgba(255,255,255,.55); font-style:italic }
+    .lightbox-close { position:absolute; top:-14px; right:-14px; width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.15); border:none; cursor:pointer; color:white; font-size:18px; display:flex; align-items:center; justify-content:center; transition:background .2s }
+    .lightbox-close:hover { background:rgba(255,255,255,.28) }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(18px) } to { opacity:1; transform:translateY(0) } }
+    .reveal { opacity:0; transform:translateY(22px); transition:opacity .5s ease,transform .5s ease }
+    .reveal.visible { opacity:1; transform:translateY(0) }
+
+    /* RESPONSIVE */
+    @media(max-width:768px) {
+      .top-nav { padding:0 16px }
+      .nav-title { display:none }
+      .hero { padding:90px 16px 56px }
+      .page { padding:36px 16px 60px }
+      .why-grid { grid-template-columns:1fr }
+      .isp-resp-grid { grid-template-columns:1fr }
+      .train-steps { grid-template-columns:1fr }
+      .compare-2col { grid-template-columns:1fr }
+      .handoff-grid { grid-template-columns:1fr }
+      .img-gallery { grid-template-columns:1fr }
+      .summary-grid { grid-template-columns:1fr }
+      .bottom-nav { flex-direction:column }
+      .bnav-btn { width:100%; justify-content:center }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <div class="nav-left">
+      <a href="index.html" class="nav-back">← Trang chủ</a>
+      <span class="nav-sep">/</span>
+      <span class="nav-title">Module 04 · Thuê kênh: Nhiệm vụ, Task & Thuật ngữ</span>
+    </div>
+    <div class="nav-right">
+      <a href="03-hop-dong-bom.html" class="nav-btn">← Module 03</a>
+      <a href="05-ha-tang-cap.html" class="nav-btn prim">Module 05 →</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="module-badge">Module 04 / 07 · Thuê kênh</div>
+      <h1>📡 Thuê kênh: Nhiệm vụ, Task & Thuật ngữ</h1>
+      <p class="subtitle">
+        Tại sao NetNam phải thuê kênh, cách đọc task từ Techsales,
+        cách làm việc với ISP và các thuật ngữ SA cần nắm để không hỏi nhầm, không hiểu sai.
+      </p>
+      <div class="hero-meta">
+        <div class="meta-chip">⏱ 35–40 phút</div>
+        <div class="meta-chip">📋 Task Internet & MPLS mẫu</div>
+        <div class="meta-chip">🔍 5 nhóm đọc task</div>
+        <div class="meta-chip">🏷️ Thuật ngữ thực tế</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- INTRO -->
+    <div class="intro-box reveal" style="margin-bottom:52px">
+      <p>
+        Thuê kênh là một trong những nhiệm vụ thường xuyên nhất của SA — nhưng cũng là nơi dễ
+        xảy ra sai sót nhất nếu không đọc task kỹ. Module này giúp SA <strong>hiểu vì sao cần thuê kênh</strong>,
+        <strong>đọc đúng task từ Techsales</strong>, gửi đúng yêu cầu cho ISP, đọc đúng phản hồi
+        và <strong>nắm chắc các thuật ngữ</strong> thường gặp trong quá trình này.
+      </p>
+    </div>
+
+    <!-- SECTION 2.2.1: HIỂU VỀ THUÊ KÊNH -->
+    <div class="block reveal">
+      <div class="block-label">Mục 2.2.1</div>
+      <div class="block-title">Thuê kênh là gì và khi nào cần thuê?</div>
+      <div class="block-sub">Nắm nguyên lý trước — hiểu tại sao thì mới đọc task đúng.</div>
+
+      <div class="concept-card reveal">
+        <div class="concept-card-header">
+          <div class="concept-icon-big">📡</div>
+          <div>
+            <h3>Thuê kênh (Channel Leasing / Last-mile Rental)</h3>
+            <p>Giải pháp khi NetNam không tự chủ được hạ tầng vật lý tại địa điểm khách hàng</p>
+          </div>
+        </div>
+        <div class="concept-body">
+          <p>Việc thuê kênh xuất phát từ thực tế: có những khu vực NetNam <strong>không thể tự kéo cáp được</strong> — gọi là khu vực <strong>OFFNET</strong>. Khi đó, NetNam phải thuê lại hạ tầng truyền dẫn của các nhà mạng đối tác (VNPT, Viettel, CMC, FPT...) để kết nối kênh truyền từ điểm của ISP đến site khách hàng.</p>
+          <p>Kết quả: <strong>khách hàng vẫn dùng dịch vụ mang thương hiệu NetNam</strong>, nhưng một đoạn hạ tầng vật lý "last mile" do ISP/đối tác cung cấp. NetNam chịu trách nhiệm phối hợp với ISP, quản lý chi phí thuê và đảm bảo chất lượng dịch vụ đầu cuối cho khách hàng.</p>
+        </div>
+      </div>
+
+      <div class="why-grid reveal">
+        <div class="why-card">
+          <div class="why-num">Khi nào thuê kênh?</div>
+          <div class="why-icon">🚫</div>
+          <div class="why-title">Khu vực NetNam không có cáp / hết cáp</div>
+          <div class="why-text">Hạ tầng NetNam chưa phủ đến địa điểm đó, hoặc cáp hiện tại đã dùng hết dung lượng — không thể cung cấp thêm dịch vụ mà không thuê ngoài.</div>
+        </div>
+        <div class="why-card">
+          <div class="why-num">Khi nào thuê kênh?</div>
+          <div class="why-icon">🏭</div>
+          <div class="why-title">Khu vực độc quyền hạ tầng</div>
+          <div class="why-text">Một số khu vực như VSIP, QTSC, ACT... chỉ cho phép một nhà mạng duy nhất kéo cáp vào khu vực — NetNam bắt buộc phải thuê của ISP đó để phục vụ khách hàng trong khu.</div>
+        </div>
+        <div class="why-card">
+          <div class="why-num">Vai trò của kênh thuê</div>
+          <div class="why-icon">💡</div>
+          <div class="why-title">Cung cấp nhiều phương án báo giá cho Sales</div>
+          <div class="why-text">SA khảo sát nhiều ISP → Sales có nhiều phương án chi phí → chọn phương án phù hợp nhất để báo giá cho khách hàng. Đây là lý do SA cần khảo sát đủ ISP, không chỉ một.</div>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong>SA cần nhớ:</strong> Vai trò của SA trong thuê kênh là <strong>cầu nối thông tin</strong> giữa Techsales và ISP —
+        không phải tự thiết kế phương án kỹ thuật. SA nhận yêu cầu từ task của Techsales,
+        gửi đúng yêu cầu cho ISP, nhận phản hồi, và báo lại đúng thông tin cho Sales/TSL.
+      </div>
+    </div>
+
+    <!-- SECTION 2.2.2: ĐỌC TASK -->
+    <div class="block reveal">
+      <div class="block-label">Mục 2.2.2</div>
+      <div class="block-title">Đọc hiểu yêu cầu trên task của Techsales</div>
+      <div class="block-sub">Task thuê kênh là đầu vào để SA đi khảo sát ISP. Đọc sai task = gửi sai yêu cầu = nhận phản hồi không dùng được.</div>
+
+      <!-- 3 MỤC TIÊU -->
+      <div class="block-label" style="margin-bottom:6px">2.2.2.1 · Ba mục tiêu của một task thuê kênh</div>
+      <div class="why-grid reveal" style="margin-bottom:28px">
+        <div class="why-card" style="border-top-color:var(--primary)">
+          <div class="why-num" style="color:var(--primary)">Mục tiêu 1</div>
+          <div class="why-icon">🔍</div>
+          <div class="why-title">Khảo sát khả năng đáp ứng của ISP</div>
+          <div class="why-text">ISP có hạ tầng tại địa điểm khách hàng hay không? Có thể cung cấp đúng loại kênh yêu cầu không?</div>
+        </div>
+        <div class="why-card" style="border-top-color:var(--accent)">
+          <div class="why-num" style="color:#8a6000">Mục tiêu 2</div>
+          <div class="why-icon">💰</div>
+          <div class="why-title">Lấy báo giá chi phí thuê kênh</div>
+          <div class="why-text">Phí hòa mạng, phí thuê hàng tháng, phí kéo cáp nếu có — để Sales có cơ sở tính phương án kinh doanh.</div>
+        </div>
+        <div class="why-card" style="border-top-color:var(--success)">
+          <div class="why-num" style="color:var(--success)">Mục tiêu 3</div>
+          <div class="why-icon">⚙️</div>
+          <div class="why-title">Xác nhận điều kiện kỹ thuật và bàn giao</div>
+          <div class="why-text">ISP bàn giao ở đâu? Hạ tầng là AON hay GPON? Có đáp ứng các tiêu chí kỹ thuật đặc thù (MTU, Q-in-Q...) không?</div>
+        </div>
+      </div>
+
+      <div class="note-box" style="margin-bottom:28px">
+        <strong>Ghi chú quan trọng:</strong> Việc xác định loại kênh cần thuê sẽ do <strong>TSL/Techsales chỉ định</strong> trong task.
+        SA có trách nhiệm phối hợp với ISP để đáp ứng đúng tiêu chí kỹ thuật đó —
+        <strong>không tự thay đổi yêu cầu kỹ thuật</strong> khi gửi ISP.
+        Các tiêu chí kỹ thuật quan trọng nên được xác nhận qua <strong>email</strong> (có thể lưu lại, tra cứu sau).
+      </div>
+
+      <!-- 5 NHÓM ĐỌC TASK -->
+      <div class="block-label" style="margin-bottom:6px">2.2.2.2 · Cách đọc nhanh một task thuê kênh</div>
+      <div class="block-sub" style="margin-bottom:16px">Đọc theo đúng thứ tự 5 nhóm sau — tránh bỏ sót thông tin quan trọng.</div>
+
+      <div class="read-order reveal">
+        <div class="read-step">
+          <div class="read-step-num">1</div>
+          <div class="read-step-content">
+            <div class="read-step-title">👤 Khách hàng và đầu mối</div>
+            <div class="read-step-items">
+              <span class="read-chip">Tên khách hàng</span>
+              <span class="read-chip">Người liên hệ tại KH</span>
+              <span class="read-chip">AM/Sales phụ trách</span>
+            </div>
+          </div>
+        </div>
+        <div class="read-step">
+          <div class="read-step-num">2</div>
+          <div class="read-step-content">
+            <div class="read-step-title">📍 Địa điểm cần khảo sát</div>
+            <div class="read-step-items">
+              <span class="read-chip">Địa chỉ triển khai đầy đủ</span>
+              <span class="read-chip">Điểm đầu / điểm cuối (MPLS)</span>
+              <span class="read-chip">Khu công nghiệp / tòa nhà đặc thù?</span>
+            </div>
+          </div>
+        </div>
+        <div class="read-step">
+          <div class="read-step-num">3</div>
+          <div class="read-step-content">
+            <div class="read-step-title">🔌 Loại kênh cần thuê</div>
+            <div class="read-step-items">
+              <span class="read-chip">Internet FTTx/ILL</span>
+              <span class="read-chip">MPLS Layer 2/3</span>
+              <span class="read-chip">Có yêu cầu AON/GPON?</span>
+              <span class="read-chip">IP public tĩnh?</span>
+            </div>
+          </div>
+        </div>
+        <div class="read-step">
+          <div class="read-step-num">4</div>
+          <div class="read-step-content">
+            <div class="read-step-title">📊 Thông số dịch vụ</div>
+            <div class="read-step-items">
+              <span class="read-chip">Băng thông tối thiểu (Mbps)</span>
+              <span class="read-chip">Số lượng kênh</span>
+              <span class="read-chip">Thiết bị bàn giao: modem / converter / SFP?</span>
+            </div>
+          </div>
+        </div>
+        <div class="read-step">
+          <div class="read-step-num">5</div>
+          <div class="read-step-content">
+            <div class="read-step-title">⚙️ Tiêu chí kỹ thuật & Lưu ý đặc biệt</div>
+            <div class="read-step-items">
+              <span class="read-chip">ISP ưu tiên?</span>
+              <span class="read-chip">MTU / Q-in-Q / VLAN transparency</span>
+              <span class="read-chip">BERT / RFC2544 test</span>
+              <span class="read-chip">Deadline khảo sát / báo giá</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TASK MẪU INTERNET -->
+      <div class="block-label" style="margin-bottom:6px; margin-top:32px">2.2.2.3 · Mẫu task thuê kênh Internet (FTTx/ILL)</div>
+
+      <div class="task-box reveal">
+        <div class="task-box-label">
+          <span class="task-box-badge">Task mẫu · Internet FTTx/ILL</span>
+        </div>
+        <pre>Dear SA,
+
+Nhờ Admin hỗ trợ khảo sát thuê kênh đối tác theo nội dung sau:
+
+<span class="field-key">Tên Khách hàng:</span>  <span class="field-val">[Tên công ty khách hàng]</span>
+<span class="field-key">Liên hệ:</span>         <span class="field-val">[Tên + SĐT đầu mối phía khách hàng]</span>
+<span class="field-key">AM phụ trách:</span>    <span class="field-val">[Tên AM/Sales]</span>
+
+<span class="field-key">Loại kênh:</span>       <span class="field-val">FTTx / ILL</span>
+<span class="field-key">Địa chỉ:</span>         <span class="field-val">[Địa chỉ đầy đủ site khách hàng]</span>
+<span class="field-key">Số lượng:</span>        <span class="field-val">[Số kênh cần thuê]</span>
+<span class="field-key">Gói cước:</span>        <span class="field-val">tối thiểu [số] IPv4 Public tĩnh</span>
+<span class="field-key">Băng thông:</span>      <span class="field-val">tối thiểu [X] Mbps</span>
+<span class="field-key">Thiết bị bàn giao:</span> <span class="field-val">Modem / Converter hay SFP</span>
+<span class="field-key">Hạ tầng:</span>         <span class="field-val">AON / GPON</span>
+
+<span class="field-key">Ưu tiên ISP:</span>     <span class="field-val">[Tên ISP nếu có ưu tiên]</span>
+<span class="field-key">Lưu ý khác:</span>      <span class="field-val">[Ghi chú đặc biệt nếu có]</span>
+
+Cần thêm thông tin nhờ SA báo lại giúp TSL nhé.
+Cảm ơn SA.</pre>
+      </div>
+
+      <div class="sa-note-list reveal">
+        <h5>SA cần chú ý với task Internet FTTx/ILL</h5>
+        <ul>
+          <li>Làm rõ có yêu cầu IP public tĩnh không — nếu có, bao nhiêu IP?</li>
+          <li>Nếu task yêu cầu băng thông tối thiểu, hỏi ISP đúng theo mức tối thiểu đó — không hỏi thấp hơn.</li>
+          <li>Nếu ISP chỉ cung cấp GPON, ghi nhận có thiết bị GPON ONT/Router của ISP hay không (xem phần GPON/AON bên dưới).</li>
+          <li>Nếu khách hàng cần dịch vụ ổn định/cam kết cao, báo lại Sales/TSL nếu ISP chỉ đáp ứng gói phổ thông hoặc không cam kết băng thông.</li>
+        </ul>
+      </div>
+
+      <!-- TASK MẪU MPLS -->
+      <div class="block-label" style="margin-bottom:6px; margin-top:24px">2.2.2.4 · Mẫu task thuê kênh MPLS (Layer 2)</div>
+
+      <div class="task-box reveal">
+        <div class="task-box-label">
+          <span class="task-box-badge">Task mẫu · MPLS Layer 2</span>
+        </div>
+        <pre>Dear SA,
+
+Nhờ Admin hỗ trợ khảo sát thuê kênh đối tác theo nội dung sau:
+
+<span class="field-key">Tên Khách hàng:</span>  <span class="field-val">[Tên công ty khách hàng]</span>
+<span class="field-key">Liên hệ:</span>         <span class="field-val">[Tên + SĐT đầu mối]</span>
+<span class="field-key">AM phụ trách:</span>    <span class="field-val">[Tên AM/Sales]</span>
+
+<span class="field-key">Loại kênh:</span>       <span class="field-val">MPLS Layer 2 [X] Mbps</span>
+<span class="field-key">Điểm đầu:</span>        <span class="field-val">[Địa chỉ site A]</span>
+<span class="field-key">Điểm cuối:</span>       <span class="field-val">10A Nguyễn Thị Minh Khai, P.Sài Gòn, TPHCM</span>
+<span class="field-key">Số lượng:</span>        <span class="field-val">1</span>
+<span class="field-key">Thiết bị bàn giao:</span> <span class="field-val">Modem / Converter hay SFP</span>
+<span class="field-key">Hạ tầng:</span>         <span class="field-val">AON / GPON</span>
+
+<span class="field-key">Ưu tiên ISP:</span>     <span class="field-val">[Tên ISP nếu có]</span>
+<span class="field-key">Lưu ý khác:</span>      <span class="field-val">Kênh MPLS Layer 2 cần đáp ứng các tiêu chí kỹ thuật sau:</span>
+  <span class="field-val">- Hỗ trợ MTU: thấp nhất 9000</span>
+  <span class="field-val">- Hỗ trợ Q-in-Q (VLAN transparency)</span>
+  <span class="field-val">- Hỗ trợ Layer 2 protocol tunneling for CDP, LACP, LLDP, RPVST and STP</span>
+  <span class="field-val">- Pass End-to-End BERT và RFC2544 test (NetNam tự test khi nghiệm thu)</span>
+
+Cần thêm thông tin nhờ SA báo lại giúp TSL nhé.
+Cảm ơn SA.</pre>
+      </div>
+
+      <div class="sa-note-list reveal">
+        <h5>SA cần chú ý với task MPLS Layer 2</h5>
+        <ul>
+          <li>Điểm đầu và điểm cuối phải chính xác — đây là yếu tố ISP cần để khảo sát khả năng cung cấp.</li>
+          <li>Các tiêu chí trong phần "Lưu ý khác" (MTU, Q-in-Q, Layer 2 tunneling, BERT/RFC2544) <strong>không được bỏ qua</strong> khi gửi ISP. Copy nguyên văn, không diễn giải lại.</li>
+          <li>Nếu ISP không xác nhận được MTU, Q-in-Q hoặc test BERT/RFC2544 — báo ngay lại cho TSL để đánh giá rủi ro trước khi chốt phương án.</li>
+          <li>Không tự đơn giản hóa yêu cầu kỹ thuật khi gửi ISP — giữ nguyên theo đúng task của TSL.</li>
+        </ul>
+      </div>
+
+      <!-- HÌNH ẢNH TASK MẪU THỰC TẾ -->
+      <div class="block-label" style="margin-bottom:8px; margin-top:28px">Ví dụ task thực tế từ TSL</div>
+      <div class="img-gallery reveal" style="grid-template-columns:1fr">
+        <div class="img-gallery-item">
+          <div class="section-img-block">
+            <img src="images/thue-kenh/thue-kenh-vd1.png" alt="Ví dụ task thuê kênh thực tế từ TSL">
+          </div>
+          <div class="img-gallery-caption">
+            Ví dụ task thuê kênh do TSL tạo
+            <div class="img-gallery-sub">Click để phóng to — quan sát cách TSL cung cấp thông tin và yêu cầu SA làm gì</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHẢN HỒI ISP -->
+      <div class="block-label" style="margin-bottom:6px; margin-top:32px">2.2.2.5 · Cách đọc và phân loại phản hồi từ ISP</div>
+      <div class="block-sub" style="margin-bottom:16px">Khi ISP phản hồi, SA phân loại ngay vào 6 nhóm sau — sau đó báo lại Sales/TSL đúng nội dung cần thiết.</div>
+
+      <div class="isp-resp-grid reveal">
+        <div class="isp-resp-card" style="--c:#107C10">
+          <div class="isp-resp-icon">✅</div>
+          <div class="isp-resp-title">Có hạ tầng — có thể cung cấp</div>
+          <div class="isp-resp-text">ISP xác nhận có khả năng triển khai tại địa điểm khách hàng đúng yêu cầu.</div>
+          <div class="isp-resp-action" style="--c:#107C10">→ Lấy báo giá đầy đủ và điều kiện bàn giao</div>
+        </div>
+        <div class="isp-resp-card" style="--c:var(--accent)">
+          <div class="isp-resp-icon">🔍</div>
+          <div class="isp-resp-title">Cần khảo sát thêm</div>
+          <div class="isp-resp-text">ISP chưa kết luận ngay, cần khảo sát thực địa hoặc kiểm tra hạ tầng nội bộ.</div>
+          <div class="isp-resp-action" style="--c:#8a6000">→ Hỏi thời gian dự kiến có kết quả, báo lại TSL</div>
+        </div>
+        <div class="isp-resp-card" style="--c:var(--danger)">
+          <div class="isp-resp-icon">❌</div>
+          <div class="isp-resp-title">Không có hạ tầng / không đáp ứng</div>
+          <div class="isp-resp-text">ISP không có cáp tại khu vực, hết cáp, hoặc không đáp ứng tiêu chí kỹ thuật.</div>
+          <div class="isp-resp-action" style="--c:var(--danger)">→ Báo ngay TSL/Sales để chọn ISP khác hoặc phương án thay thế</div>
+        </div>
+        <div class="isp-resp-card" style="--c:#8764B8">
+          <div class="isp-resp-icon">📍</div>
+          <div class="isp-resp-title">Điều kiện bàn giao đặc biệt</div>
+          <div class="isp-resp-text">ISP chỉ bàn giao ở cổng tòa nhà, tầng kỹ thuật, POP/tập điểm — không bàn giao đến rack khách hàng.</div>
+          <div class="isp-resp-action" style="--c:#5E3F8F">→ Ghi nhận vị trí bàn giao, hỏi INF về chi phí kéo cáp nốt phần còn lại</div>
+        </div>
+        <div class="isp-resp-card" style="--c:var(--danger)">
+          <div class="isp-resp-icon">💸</div>
+          <div class="isp-resp-title">Chi phí phát sinh ngoài dự kiến</div>
+          <div class="isp-resp-text">Phí hòa mạng cao, phí kéo cáp nội bộ, phí hạ tầng tòa nhà, phí thiết bị đầu cuối.</div>
+          <div class="isp-resp-action" style="--c:var(--danger)">→ Liệt kê đầy đủ từng khoản, báo lại Sales để tính lại phương án</div>
+        </div>
+        <div class="isp-resp-card" style="--c:var(--accent)">
+          <div class="isp-resp-icon">⏳</div>
+          <div class="isp-resp-title">Rủi ro tiến độ</div>
+          <div class="isp-resp-text">Thời gian khảo sát hoặc triển khai của ISP dài hơn yêu cầu của Sales/khách hàng.</div>
+          <div class="isp-resp-action" style="--c:#8a6000">→ Báo ngay Sales/TSL để điều chỉnh timeline cam kết với khách hàng</div>
+        </div>
+      </div>
+
+      <!-- 4 BƯỚC TRAINING -->
+      <div class="block-label" style="margin-bottom:6px; margin-top:28px">2.2.2.6 · Cách dùng task mẫu để luyện tập</div>
+      <div class="block-sub" style="margin-bottom:16px">Khi gặp task thuê kênh (thật hoặc mẫu), thực hành theo 4 bước sau.</div>
+
+      <div class="train-steps reveal">
+        <div class="train-step">
+          <div class="train-step-num">1</div>
+          <div>
+            <div class="train-step-title">Gạch chân các thông tin bắt buộc</div>
+            <div class="train-step-text">Khách hàng, địa chỉ, loại kênh, băng thông, IP, thiết bị bàn giao, hạ tầng AON/GPON, ISP ưu tiên và các tiêu chí kỹ thuật đặc biệt.</div>
+          </div>
+        </div>
+        <div class="train-step">
+          <div class="train-step-num">2</div>
+          <div>
+            <div class="train-step-title">Xác định thông tin còn thiếu</div>
+            <div class="train-step-text">Có trường nào trống hoặc không rõ không? Nếu có — cần hỏi lại Sales/TSL trước khi liên hệ ISP.</div>
+          </div>
+        </div>
+        <div class="train-step">
+          <div class="train-step-num">3</div>
+          <div>
+            <div class="train-step-title">Viết lại yêu cầu gửi ISP</div>
+            <div class="train-step-text">Tóm gọn, dễ đọc, nhưng <strong>giữ nguyên tất cả tiêu chí kỹ thuật</strong> từ task TSL. Không tự diễn giải hay đơn giản hóa phần kỹ thuật.</div>
+          </div>
+        </div>
+        <div class="train-step">
+          <div class="train-step-num">4</div>
+          <div>
+            <div class="train-step-title">Tóm tắt phản hồi ISP cho Sales/TSL</div>
+            <div class="train-step-text">ISP nào đáp ứng được? Chi phí/điều kiện gì? Rủi ro gì? Bước tiếp theo là gì? — Trả lời 4 câu này là hoàn thành nhiệm vụ.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2.2.3: THUẬT NGỮ -->
+    <div class="block reveal">
+      <div class="block-label">Mục 2.2.3</div>
+      <div class="block-title">Thuật ngữ liên quan đến thuê kênh</div>
+      <div class="block-sub">4 nhóm thuật ngữ SA hay gặp — click từng nhóm để xem giải thích và ảnh minh họa thực tế.</div>
+
+      <div class="term-grid">
+
+        <!-- TERM 1: IP tĩnh / IP động -->
+        <div class="term-card reveal">
+          <div class="term-header">
+            <div class="term-icon-wrap" style="background:rgba(0,120,212,.1)">🌐</div>
+            <div class="term-meta">
+              <div class="term-label" style="color:var(--primary)">Thuật ngữ 1</div>
+              <div class="term-title">IP Public Tĩnh vs IP Public Động</div>
+              <div class="term-brief">Sự khác biệt quan trọng khi gửi yêu cầu thuê kênh cho ISP</div>
+            </div>
+            <div class="term-toggle">▼</div>
+          </div>
+          <div class="term-body">
+            <div class="term-body-inner">
+              <div class="compare-2col">
+                <div class="cmp-col blue">
+                  <div class="cmp-col-title">🔒 IP Public Tĩnh (Static)</div>
+                  <div class="cmp-body">Địa chỉ IP được <strong>cài đặt cố định</strong>, không bao giờ thay đổi trừ khi có sự can thiệp cấu hình lại thủ công. Thiết bị luôn được nhận diện bằng cùng một địa chỉ IP.</div>
+                </div>
+                <div class="cmp-col green">
+                  <div class="cmp-col-title">🔄 IP Public Động (Dynamic)</div>
+                  <div class="cmp-body">Địa chỉ IP được <strong>gán tự động</strong> mỗi khi thiết bị kết nối vào mạng. Địa chỉ có thể thay đổi sau khi khởi động lại modem/router hoặc theo chu kỳ do ISP quy định.</div>
+                </div>
+              </div>
+              <div class="note-box success">
+                <strong>Quy tắc cho SA:</strong> Tất cả kênh Internet NetNam thuê để triển khai dịch vụ đều cần <strong>IP tĩnh</strong> — để đảm bảo kết nối ổn định và quản trị thiết bị từ xa được. Việc chọn gói có sẵn IP tĩnh hay mua thêm IP tĩnh tùy thuộc vào chi phí dự toán của Sales cho từng case cụ thể.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TERM 2: GPON / AON -->
+        <div class="term-card reveal">
+          <div class="term-header">
+            <div class="term-icon-wrap" style="background:rgba(135,100,184,.1)">🔌</div>
+            <div class="term-meta">
+              <div class="term-label" style="color:#8764B8">Thuật ngữ 2</div>
+              <div class="term-title">GPON vs AON — Hạ tầng quang thụ động và chủ động</div>
+              <div class="term-brief">SA không cần hiểu kỹ thuật sâu — nhưng cần nhận biết qua thiết bị tại site</div>
+            </div>
+            <div class="term-toggle">▼</div>
+          </div>
+          <div class="term-body">
+            <div class="term-body-inner">
+              <div class="compare-2col" style="margin-bottom:16px">
+                <div class="cmp-col purple">
+                  <div class="cmp-col-title">📦 GPON</div>
+                  <div class="cmp-body">Thường có thêm một thiết bị của ISP gọi là <strong>GPON ONT</strong> hoặc <strong>GPON Router</strong> tại site khách hàng. Thiết bị này mang logo/thương hiệu của ISP (Viettel, VNPT, FPT...). Dùng chung hạ tầng quang với nhiều khách hàng.</div>
+                </div>
+                <div class="cmp-col blue">
+                  <div class="cmp-col-title">⚡ AON</div>
+                  <div class="cmp-body">Thường <strong>không có thiết bị GPON ONT</strong> tại site khách hàng. ISP bàn giao trực tiếp bằng converter/SFP/cáp quang theo phương án riêng. Kênh riêng biệt — phù hợp hơn với dịch vụ doanh nghiệp yêu cầu ổn định và dễ quản lý.</div>
+                </div>
+              </div>
+
+              <div class="note-box warning" style="margin-bottom:16px">
+                <strong>Tình huống SA cần chuẩn bị trước:</strong> Khi NetNam thuê kênh OFFNET từ ISP dùng GPON,
+                thiết bị GPON ONT mang logo ISP đó có thể xuất hiện tại rack khách hàng.
+                Khách hàng có thể thắc mắc tại sao dịch vụ NetNam lại có thiết bị logo Viettel/VNPT —
+                SA/Sales cần nắm trước để giải thích hoặc xử lý vấn đề che logo nếu cần.
+              </div>
+
+              <div class="block-label" style="margin-bottom:8px">Hình ảnh minh họa thực tế — click để phóng to</div>
+              <div class="img-gallery reveal">
+                <div class="img-gallery-item">
+                  <div class="section-img-block">
+                    <img src="images/thue-kenh/onnet-khong-thue-kenh.png" alt="ONNET — không cần thuê kênh ISP">
+                  </div>
+                  <div class="img-gallery-caption">ONNET — không thuê kênh
+                    <div class="img-gallery-sub">NetNam chủ động hạ tầng, không có thiết bị ISP tại site</div>
+                  </div>
+                </div>
+                <div class="img-gallery-item">
+                  <div class="section-img-block">
+                    <img src="images/thue-kenh/offnet-thue-aon.png" alt="OFFNET thuê kênh AON từ ISP">
+                  </div>
+                  <div class="img-gallery-caption">OFFNET thuê AON
+                    <div class="img-gallery-sub">Không có GPON ONT — ISP bàn giao bằng converter/SFP</div>
+                  </div>
+                </div>
+                <div class="img-gallery-item">
+                  <div class="section-img-block">
+                    <img src="images/thue-kenh/offnet-thue-gpon.png" alt="OFFNET thuê kênh GPON từ ISP">
+                  </div>
+                  <div class="img-gallery-caption">OFFNET thuê GPON
+                    <div class="img-gallery-sub">Có thiết bị GPON ONT/Router của ISP tại site khách hàng</div>
+                  </div>
+                </div>
+                <div class="img-gallery-item">
+                  <div class="section-img-block">
+                    <img src="images/thue-kenh/off-thue-gpon-phai-che-logo-viettel.jpg" alt="OFFNET thuê GPON — phải che logo Viettel">
+                  </div>
+                  <div class="img-gallery-caption">OFFNET thuê GPON — cần che logo ISP
+                    <div class="img-gallery-sub">Thiết bị mang logo Viettel cần được che/xử lý khi bàn giao cho khách hàng</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TERM 3: VỊ TRÍ BÀN GIAO -->
+        <div class="term-card reveal">
+          <div class="term-header">
+            <div class="term-icon-wrap" style="background:rgba(255,185,0,.1)">📍</div>
+            <div class="term-meta">
+              <div class="term-label" style="color:#8a6000">Thuật ngữ 3</div>
+              <div class="term-title">Vị trí bàn giao cáp / kênh</div>
+              <div class="term-brief">Ảnh hưởng trực tiếp đến chi phí, tiến độ và trách nhiệm của các bên</div>
+            </div>
+            <div class="term-toggle">▼</div>
+          </div>
+          <div class="term-body">
+            <div class="term-body-inner">
+              <p style="font-size:14px; color:var(--text-light); line-height:1.75; margin-bottom:16px">
+                Vị trí bàn giao là nơi ISP/đối tác hoàn tất việc giao đường truyền cho NetNam/khách hàng.
+                Nếu ISP bàn giao <strong>càng gần rack khách hàng</strong> thì càng ít việc phát sinh.
+                Nếu ISP bàn giao ở <strong>xa hơn</strong> (cổng nhà máy, tập điểm cáp, tầng kỹ thuật),
+                có thể phát sinh thêm chi phí và thời gian kéo cáp phần còn lại.
+              </p>
+
+              <div class="block-label" style="margin-bottom:8px">Khu công nghiệp / nhà máy / nhà xưởng</div>
+              <div class="handoff-grid" style="margin-bottom:20px">
+                <div class="handoff-card">
+                  <div class="handoff-title">📦 Tập điểm cáp / POP gần KH <span class="handoff-tag">Phổ biến</span></div>
+                  <ul class="handoff-list">
+                    <li>ISP bàn giao tại điểm tập trung cáp gần site</li>
+                    <li>Cần xin định vị tập điểm để INF khảo sát phần kéo cáp từ tập điểm → rack KH</li>
+                    <li>Có thể phát sinh thêm chi phí kéo cáp nội bộ</li>
+                  </ul>
+                </div>
+                <div class="handoff-card">
+                  <div class="handoff-title">🚪 Cổng nhà máy / cổng nhà xưởng</div>
+                  <ul class="handoff-list">
+                    <li>ISP chỉ bàn giao đến cổng khu vực</li>
+                    <li>NetNam/INF cần khảo sát và thi công đoạn từ cổng → rack KH</li>
+                    <li>Có thể dài vài trăm mét — chi phí đáng kể</li>
+                  </ul>
+                </div>
+                <div class="handoff-card" style="border-left-color:var(--success)">
+                  <div class="handoff-title">✅ Tại rack / tủ thiết bị KH <span class="handoff-tag" style="background:rgba(16,124,16,.1);color:var(--success)">Tốt nhất</span></div>
+                  <ul class="handoff-list">
+                    <li>ISP bàn giao thẳng vào rack của khách hàng</li>
+                    <li>Không phát sinh thêm chi phí kéo cáp nội bộ</li>
+                    <li>Điều kiện nghiệm thu đơn giản nhất</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="block-label" style="margin-bottom:8px">Tòa nhà văn phòng nội thành</div>
+              <div class="handoff-grid">
+                <div class="handoff-card">
+                  <div class="handoff-title">🏢 Tầng kỹ thuật tòa nhà</div>
+                  <ul class="handoff-list">
+                    <li>Đơn vị quản lý hạ tầng tòa nhà (Bồ Câu, QTSC, Thiên Sứ, Sơn Hà...) triển khai tuyến cáp bên trong</li>
+                    <li>Có thể phát sinh phí hạ tầng hoặc <strong>phí hoa hồng theo doanh thu hàng tháng</strong></li>
+                    <li>Cần kiểm tra điều kiện của từng tòa nhà</li>
+                  </ul>
+                </div>
+                <div class="handoff-card">
+                  <div class="handoff-title">🚪 Cổng / tập điểm cáp tòa nhà</div>
+                  <ul class="handoff-list">
+                    <li>Tương tự khu công nghiệp — cần khảo sát thêm phần cáp bên trong</li>
+                    <li>Có thể cần xin phép Ban quản lý tòa nhà</li>
+                    <li>Chi phí và thời gian phụ thuộc vào quy định tòa nhà</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="note-box warning" style="margin-top:16px">
+                <strong>Lưu ý quan trọng:</strong> Phí hòa mạng luôn phải có nếu ISP áp dụng.
+                Phí này <strong>KHÔNG đồng nghĩa với phí kéo cáp/hạ tầng bên trong</strong>.
+                Nếu cần kéo cáp từ tập điểm/cổng/tầng kỹ thuật vào rack khách hàng
+                thì có thể phát sinh thêm chi phí triển khai hạ tầng — tách rõ 2 khoản này trong BOM.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TERM 4: MỐC THỜI GIAN -->
+        <div class="term-card reveal">
+          <div class="term-header">
+            <div class="term-icon-wrap" style="background:rgba(216,59,1,.1)">⏱️</div>
+            <div class="term-meta">
+              <div class="term-label" style="color:var(--danger)">Thuật ngữ 4</div>
+              <div class="term-title">Thời gian khảo sát, triển khai và cam kết</div>
+              <div class="term-brief">SA cần theo dõi 5 mốc thời gian tối thiểu trong mỗi task thuê kênh</div>
+            </div>
+            <div class="term-toggle">▼</div>
+          </div>
+          <div class="term-body">
+            <div class="term-body-inner">
+              <p style="font-size:14px; color:var(--text-light); line-height:1.75; margin-bottom:16px">
+                Các mốc thời gian phụ thuộc vào: SLA nội bộ NetNam, yêu cầu của Sales/khách hàng,
+                khả năng đáp ứng của ISP, điều kiện hạ tầng tại địa điểm và mức độ phối hợp của
+                khách hàng/tòa nhà/khu công nghiệp.
+              </p>
+              <div class="timeline-row reveal">
+                <div class="tl-item">
+                  <div class="tl-dot" style="background:rgba(0,120,212,.1)">📤</div>
+                  <div>
+                    <div class="tl-content-title">Khi nào gửi yêu cầu khảo sát cho ISP?</div>
+                    <div class="tl-content-text">Ngay sau khi nhận task từ TSL và đã đọc, hiểu đầy đủ thông tin. Nếu còn thiếu thông tin, hỏi lại TSL trước — đừng gửi ISP khi task chưa rõ.</div>
+                  </div>
+                </div>
+                <div class="tl-item">
+                  <div class="tl-dot" style="background:rgba(0,188,242,.1)">📥</div>
+                  <div>
+                    <div class="tl-content-title">Khi nào ISP phản hồi khả năng đáp ứng?</div>
+                    <div class="tl-content-text">Tùy ISP và địa điểm — từ vài giờ đến vài ngày. SA cần theo dõi và nhắc nhở ISP nếu quá thời hạn, đặc biệt khi Sales có deadline báo giá cho khách hàng.</div>
+                  </div>
+                </div>
+                <div class="tl-item">
+                  <div class="tl-dot" style="background:rgba(16,124,16,.1)">🔍</div>
+                  <div>
+                    <div class="tl-content-title">Có cần khảo sát thực địa không?</div>
+                    <div class="tl-content-text">Với site phức tạp hoặc khu vực ISP chưa rõ hạ tầng, ISP có thể yêu cầu khảo sát thực địa trước khi báo giá chính thức — cần tính thêm thời gian này.</div>
+                  </div>
+                </div>
+                <div class="tl-item">
+                  <div class="tl-dot" style="background:rgba(255,185,0,.1)">💰</div>
+                  <div>
+                    <div class="tl-content-title">Khi nào có báo giá / chi phí triển khai?</div>
+                    <div class="tl-content-text">ISP gửi báo giá chính thức bao gồm phí hòa mạng, phí thuê hàng tháng và các điều kiện kỹ thuật. SA tổng hợp và gửi lại TSL/Sales ngay.</div>
+                  </div>
+                </div>
+                <div class="tl-item">
+                  <div class="tl-dot" style="background:rgba(216,59,1,.1)">⚠️</div>
+                  <div>
+                    <div class="tl-content-title">Có rủi ro trễ tiến độ không?</div>
+                    <div class="tl-content-text">Nếu ISP báo thời gian triển khai dài hơn deadline khách hàng, SA phải <strong>báo ngay</strong> cho Sales/TSL — đừng tự xử lý mà không thông báo. Sales cần thời gian để thương lượng lại với khách hàng.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sales-quote" style="margin-top:16px">
+                <div class="sales-quote-label">💬 Nguyên tắc quản lý thời gian thuê kênh</div>
+                <blockquote>
+                  SA không chỉ "gửi email rồi chờ" — SA cần <strong>chủ động theo dõi</strong> từng mốc
+                  và <strong>báo cáo sớm khi có rủi ro trễ</strong>. Một phản hồi chậm từ ISP
+                  mà SA không báo kịp thời có thể khiến Sales mất cơ hội chốt deal đúng hẹn với khách hàng.
+                </blockquote>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end term-grid -->
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="summary-card reveal" style="margin-bottom:32px">
+      <h3>📌 Tóm tắt Module 04</h3>
+      <p class="summary-sub">3 điều SA cần nhớ và áp dụng ngay trong công việc thuê kênh.</p>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-item-icon">📋</div>
+          <div class="summary-item-title">Đọc task theo đúng 5 nhóm, không bỏ phần kỹ thuật</div>
+          <div class="summary-item-text">Khách hàng → Địa điểm → Loại kênh → Thông số → Tiêu chí kỹ thuật đặc biệt. Phần tiêu chí kỹ thuật (MTU, Q-in-Q, BERT...) phải gửi nguyên văn cho ISP.</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-icon">📍</div>
+          <div class="summary-item-title">Vị trí bàn giao quyết định chi phí phát sinh</div>
+          <div class="summary-item-text">ISP bàn giao càng xa rack khách hàng thì càng nhiều chi phí và thời gian. GPON có ONT của ISP. AON thường không có — bàn giao "sạch" hơn. Che logo nếu cần.</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-icon">⏱️</div>
+          <div class="summary-item-title">Theo dõi 5 mốc thời gian và báo sớm khi có rủi ro</div>
+          <div class="summary-item-text">Gửi yêu cầu → ISP phản hồi → Khảo sát thực địa (nếu cần) → Nhận báo giá → Xác nhận tiến độ. Phát hiện rủi ro trễ → báo ngay Sales/TSL, không tự xử lý.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <a href="03-hop-dong-bom.html" class="bnav-btn">← Module 03: Hợp đồng & BOM</a>
+      <span class="bnav-center">Module 04 / 07</span>
+      <a href="05-ha-tang-cap.html" class="bnav-btn next">Module 05: Hạ tầng Cáp →</a>
+    </div>
+
+  </main>
+
+  <!-- LIGHTBOX OVERLAY — trước <script> -->
+  <div class="lightbox-overlay" id="lightboxOverlay">
+    <div class="lightbox-img-wrap">
+      <button class="lightbox-close" onclick="closeLightbox()" aria-label="Đóng">✕</button>
+      <img src="" alt="" id="lbImg">
+      <div class="lightbox-caption" id="lbCaption"></div>
+    </div>
+  </div>
+
+  <script>
+    // SCROLL REVEAL
+    const io = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // TERM CARDS ACCORDION
+    document.querySelectorAll('.term-card').forEach(card => {
+      card.querySelector('.term-header').addEventListener('click', () => {
+        const wasActive = card.classList.contains('active');
+        document.querySelectorAll('.term-card').forEach(c => c.classList.remove('active'));
+        if (!wasActive) {
+          card.classList.add('active');
+          setTimeout(() => card.scrollIntoView({ behavior:'smooth', block:'nearest' }), 100);
+        }
+      });
+    });
+    // Auto-open thuật ngữ đầu tiên
+    setTimeout(() => {
+      const first = document.querySelector('.term-card');
+      if (first) first.classList.add('active');
+    }, 700);
+
+    // LIGHTBOX
+    const lbOverlay = document.getElementById('lightboxOverlay');
+    const lbImg     = document.getElementById('lbImg');
+    const lbCaption = document.getElementById('lbCaption');
+
+    function openLightbox(src, alt) {
+      lbImg.src = src;
+      lbCaption.textContent = alt || '';
+      lbOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      lbOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+      setTimeout(() => { lbImg.src = ''; }, 350);
+    }
+    document.querySelectorAll('.section-img-block img').forEach(img => {
+      img.addEventListener('click', () => openLightbox(img.src, img.alt));
+    });
+    if (lbOverlay) {
+      lbOverlay.addEventListener('click', e => { if (e.target === lbOverlay) closeLightbox(); });
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+  </script>
+
+</body>
+</html>

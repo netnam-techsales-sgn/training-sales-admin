@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 06 · Triển khai — SA Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#0078D4;--primary-dark:#005A9E;--primary-light:#50B0F0;
+  --secondary:#00BCF2;--accent:#FFB900;--success:#107C10;--danger:#D83B01;
+  --orange:#E67E22;--orange-dark:#CA6F1E;--orange-light:#F0A84A;
+  --dark:#050F1E;--dark-2:#0D1F3C;--white:#fff;
+  --gray-1:#F5F8FC;--gray-2:#EEF2F7;--gray-3:#D1DCE8;
+  --text:#1A202C;--text-light:#4A5568;--text-muted:#718096;
+  --shadow-sm:0 2px 12px rgba(0,120,212,.07);
+  --shadow-md:0 8px 32px rgba(0,120,212,.13);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.15);
+  --radius:16px;--radius-sm:10px;
+  --tr:all .3s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--gray-1);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* ===== TOP NAV ===== */
+.top-nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(5,15,30,.92);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  padding:0 32px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.nav-left{display:flex;align-items:center;gap:12px}
+.nav-back{
+  display:flex;align-items:center;gap:8px;
+  color:rgba(255,255,255,.6);text-decoration:none;
+  font-size:14px;font-weight:500;padding:6px 12px;border-radius:8px;
+  transition:var(--tr);
+}
+.nav-back:hover{color:white;background:rgba(255,255,255,.08)}
+.nav-sep{color:rgba(255,255,255,.2)}
+.nav-title{color:rgba(255,255,255,.75);font-size:14px;font-weight:600}
+.nav-right{display:flex;gap:8px}
+.nav-btn{
+  display:flex;align-items:center;gap:6px;
+  color:rgba(255,255,255,.55);text-decoration:none;
+  font-size:13px;font-weight:500;padding:7px 14px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.1);transition:var(--tr);
+}
+.nav-btn:hover{color:white;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07)}
+.nav-btn.prim{background:var(--orange);border-color:var(--orange);color:white}
+.nav-btn.prim:hover{background:var(--orange-dark)}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;
+  background:linear-gradient(140deg,#050F1E 0%,#1A0D05 50%,#3D1F00 100%);
+  padding:100px 24px 72px;overflow:hidden;text-align:center;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(230,126,34,.06) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(230,126,34,.06) 1px,transparent 1px);
+  background-size:50px 50px;
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 600px 400px at 60% 40%,rgba(230,126,34,.22) 0%,transparent 70%),
+             radial-gradient(ellipse 400px 300px at 20% 65%,rgba(255,185,0,.12) 0%,transparent 60%);
+  pointer-events:none;
+}
+.hero-inner{position:relative;z-index:2;max-width:760px;margin:0 auto}
+.module-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(230,126,34,.2);border:1px solid rgba(240,168,74,.4);
+  border-radius:50px;padding:7px 18px;font-size:12px;font-weight:700;
+  letter-spacing:1px;color:#F0A84A;margin-bottom:28px;text-transform:uppercase;
+  animation:fadeUp .6s ease both;
+}
+.hero h1{
+  font-size:clamp(28px,4.5vw,52px);font-weight:900;letter-spacing:-1.5px;
+  line-height:1.1;margin-bottom:20px;
+  background:linear-gradient(90deg,#fff 0%,#FAD7A0 60%,#F0A84A 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:fadeUp .6s ease .1s both;
+}
+.hero .subtitle{
+  font-size:17px;color:rgba(255,255,255,.6);line-height:1.65;
+  margin-bottom:40px;animation:fadeUp .6s ease .2s both;
+}
+.hero-meta{
+  display:flex;align-items:center;justify-content:center;
+  gap:12px;flex-wrap:wrap;animation:fadeUp .6s ease .3s both;
+}
+.meta-chip{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:50px;padding:8px 18px;font-size:13px;
+  color:rgba(255,255,255,.7);font-weight:500;
+}
+
+/* ===== PAGE CONTAINER ===== */
+.page{max-width:1100px;margin:0 auto;padding:56px 24px 80px}
+.block{margin-bottom:52px}
+.block-label{
+  font-size:11px;font-weight:800;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;
+}
+.block-title{font-size:22px;font-weight:800;color:var(--text);margin-bottom:8px;letter-spacing:-.5px}
+.block-sub{font-size:14px;color:var(--text-muted);margin-bottom:24px;line-height:1.6}
+
+/* ===== INTRO BOX ===== */
+.intro-box{
+  background:white;border-radius:var(--radius);padding:28px 32px;
+  box-shadow:var(--shadow-sm);border-left:5px solid var(--orange);
+}
+.intro-box p{font-size:15px;color:var(--text-light);line-height:1.75}
+.intro-box strong{color:var(--orange-dark)}
+
+/* ===== QUESTION CARDS (5 câu hỏi triển khai) ===== */
+.q-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+.q-card{
+  background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  padding:20px 22px;border-top:4px solid;
+}
+.q-card:nth-child(1){border-color:#0078D4}
+.q-card:nth-child(2){border-color:#107C10}
+.q-card:nth-child(3){border-color:#8764B8}
+.q-card:nth-child(4){border-color:#E67E22}
+.q-card:nth-child(5){border-color:#D83B01}
+.q-card:nth-child(6){border-color:#00BCF2}
+.q-card.full{grid-column:1/-1;border-color:#E67E22}
+.q-card-icon{font-size:24px;margin-bottom:10px}
+.q-card-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:6px}
+.q-card-body{font-size:14px;color:var(--text-light);line-height:1.6}
+.q-card-body strong{color:var(--text)}
+
+/* ===== SOURCE GRID (nguồn thông tin) ===== */
+.source-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.source-card{
+  background:white;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;
+}
+.source-icon{font-size:22px}
+.source-name{font-size:13px;font-weight:800;color:var(--text);line-height:1.3}
+.source-desc{font-size:12px;color:var(--text-muted);line-height:1.5}
+.source-card-accent{
+  height:3px;border-radius:2px;margin-top:4px;
+}
+
+/* ===== DRIVER CARDS (thuật ngữ accordion) ===== */
+.drivers-grid{display:flex;flex-direction:column;gap:16px}
+.driver-card{
+  background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  overflow:hidden;border:2px solid transparent;
+  transition:box-shadow .3s,border-color .3s;
+}
+.driver-card.active{box-shadow:var(--shadow-md)}
+.driver-header{
+  display:flex;align-items:center;gap:18px;padding:22px 28px;
+  cursor:pointer;user-select:none;transition:background .2s;
+}
+.driver-header:hover{background:var(--gray-1)}
+.driver-card.active .driver-header{background:var(--gray-1)}
+.driver-num-icon{
+  width:54px;height:54px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0;color:white;
+}
+.driver-meta{flex:1}
+.driver-tag{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px}
+.driver-title{font-size:17px;font-weight:800;color:var(--text);line-height:1.3}
+.driver-brief{font-size:13px;color:var(--text-muted);margin-top:3px}
+.driver-toggle{font-size:18px;color:var(--text-muted);transition:transform .3s;flex-shrink:0}
+.driver-card.active .driver-toggle{transform:rotate(180deg)}
+.driver-body{
+  max-height:0;overflow:hidden;
+  transition:max-height .5s cubic-bezier(.4,0,.2,1),opacity .3s ease;
+  opacity:0;
+}
+.driver-card.active .driver-body{max-height:1400px;opacity:1}
+.driver-body-inner{padding:0 28px 28px}
+.driver-body-inner p{font-size:14px;color:var(--text-light);line-height:1.75;margin-bottom:12px}
+.driver-body-inner p:last-child{margin-bottom:0}
+.driver-body-inner strong{color:var(--text)}
+.driver-body-inner em{color:var(--orange-dark);font-style:normal;font-weight:600}
+
+/* ===== DEFINITION ROW ===== */
+.def-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;
+}
+.def-box{
+  background:var(--gray-1);border-radius:10px;padding:14px 16px;
+  border-left:3px solid;
+}
+.def-box.a{border-color:var(--success)}
+.def-box.b{border-color:var(--orange)}
+.def-box-label{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+.def-box-text{font-size:13px;color:var(--text-light);line-height:1.6}
+.def-box-text strong{color:var(--text)}
+
+/* ===== SA NOTE LIST ===== */
+.sa-note-list{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.sa-note-list li{
+  display:flex;align-items:flex-start;gap:9px;
+  font-size:13.5px;color:var(--text-light);line-height:1.6;
+}
+.sa-note-list li::before{content:'→';color:var(--orange);font-weight:700;flex-shrink:0;margin-top:2px}
+
+/* ===== NOTE BOX ===== */
+.note-box{
+  background:rgba(0,120,212,.06);border:1px solid rgba(0,120,212,.15);
+  border-radius:10px;padding:14px 18px;margin-top:8px;
+  font-size:13.5px;color:var(--text-light);line-height:1.6;
+}
+.note-box strong{color:var(--primary-dark)}
+.note-box.warning{background:rgba(255,185,0,.07);border-color:rgba(255,185,0,.25)}
+.note-box.warning strong{color:#8a6000}
+.note-box.orange{background:rgba(230,126,34,.07);border-color:rgba(230,126,34,.2)}
+.note-box.orange strong{color:var(--orange-dark)}
+
+/* ===== SALES QUOTE ===== */
+.sales-quote{
+  background:linear-gradient(135deg,rgba(255,185,0,.1),rgba(255,185,0,.05));
+  border:1px solid rgba(255,185,0,.3);border-left:4px solid var(--accent);
+  border-radius:10px;padding:18px 22px;margin-top:8px;
+}
+.sales-quote-label{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#8a6000;margin-bottom:8px}
+.sales-quote blockquote{font-size:14px;color:var(--text);line-height:1.7;font-style:italic}
+.sales-quote blockquote strong{font-style:normal;color:var(--primary-dark)}
+
+/* ===== CHECKLIST ===== */
+.checklist-section{background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:12px}
+.checklist-head{
+  padding:16px 24px;display:flex;align-items:center;gap:14px;
+  cursor:pointer;transition:background .2s;
+}
+.checklist-head:hover{background:var(--gray-1)}
+.checklist-section.open .checklist-head{background:var(--gray-1)}
+.cl-num{
+  width:38px;height:38px;border-radius:10px;background:var(--orange);
+  color:white;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;flex-shrink:0;
+}
+.cl-num.c1{background:#0078D4}
+.cl-num.c2{background:#107C10}
+.cl-num.c3{background:#FFB900}
+.cl-num.c4{background:#8764B8}
+.cl-num.c5{background:#D83B01}
+.cl-num.c6{background:#00BCF2}
+.cl-num.c7{background:#00897B}
+.cl-meta{flex:1}
+.cl-title{font-size:15px;font-weight:800;color:var(--text)}
+.cl-count{font-size:12px;color:var(--text-muted);margin-top:2px}
+.cl-toggle{font-size:16px;color:var(--text-muted);transition:transform .3s}
+.checklist-section.open .cl-toggle{transform:rotate(180deg)}
+.cl-body{max-height:0;overflow:hidden;transition:max-height .4s ease,opacity .3s ease;opacity:0}
+.checklist-section.open .cl-body{max-height:600px;opacity:1}
+.cl-body-inner{padding:0 24px 20px;display:flex;flex-direction:column;gap:8px}
+.cl-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:11px 14px;background:var(--gray-1);border-radius:8px;
+  font-size:13.5px;color:var(--text-light);line-height:1.55;
+}
+.cl-item::before{
+  content:'';flex-shrink:0;margin-top:2px;
+  width:18px;height:18px;border-radius:4px;
+  border:2px solid var(--gray-3);background:white;
+}
+
+/* ===== SUMMARY CARD ===== */
+.summary-card{
+  background:linear-gradient(135deg,var(--dark) 0%,var(--dark-2) 100%);
+  border-radius:var(--radius);padding:40px;color:white;
+  border:1px solid rgba(255,255,255,.07);
+}
+.summary-card h3{font-size:20px;font-weight:800;margin-bottom:8px;letter-spacing:-.3px}
+.summary-sub{font-size:14px;color:rgba(255,255,255,.55);margin-bottom:28px;line-height:1.6}
+.summary-sentence{
+  background:rgba(230,126,34,.15);border:1px solid rgba(230,126,34,.25);
+  border-radius:12px;padding:20px 24px;margin-bottom:24px;
+  font-size:15px;font-style:italic;color:rgba(255,255,255,.85);line-height:1.7;
+}
+.summary-sentence strong{font-style:normal;color:#F0A84A}
+.seven-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.seven-item{
+  background:rgba(255,255,255,.06);border-radius:10px;
+  padding:14px 10px;border:1px solid rgba(255,255,255,.08);
+  text-align:center;
+}
+.seven-item-icon{font-size:22px;margin-bottom:6px}
+.seven-item-label{font-size:11px;font-weight:700;color:rgba(255,255,255,.75);line-height:1.4}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:24px 0 0;border-top:1px solid var(--gray-3);
+  flex-wrap:wrap;gap:12px;margin-top:48px;
+}
+.bnav-btn{
+  display:flex;align-items:center;gap:10px;padding:12px 22px;
+  border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;
+  transition:var(--tr);text-decoration:none;
+  border:2px solid var(--gray-3);color:var(--text-light);background:white;
+}
+.bnav-btn:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.bnav-btn.next{background:var(--orange);border-color:var(--orange);color:white}
+.bnav-btn.next:hover{background:var(--orange-dark);box-shadow:0 6px 20px rgba(230,126,34,.4)}
+.bnav-center{font-size:13px;color:var(--text-muted);font-weight:500}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .5s ease,transform .5s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .top-nav{padding:0 16px}
+  .nav-title{display:none}
+  .hero{padding:90px 16px 56px}
+  .page{padding:36px 16px 60px}
+  .q-grid{grid-template-columns:1fr}
+  .source-grid{grid-template-columns:1fr 1fr}
+  .def-row{grid-template-columns:1fr}
+  .seven-grid{grid-template-columns:repeat(3,1fr)}
+  .bottom-nav{flex-direction:column}
+  .bnav-btn{width:100%;justify-content:center}
+}
+@media(max-width:480px){
+  .source-grid{grid-template-columns:1fr}
+  .seven-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-left">
+    <a href="index.html" class="nav-back">← Trang chủ</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-title">Module 06 · Triển khai</span>
+  </div>
+  <div class="nav-right">
+    <a href="05-ha-tang-cap.html" class="nav-btn">← Module 05</a>
+    <a href="07-vi-du-thuc-te.html" class="nav-btn prim">Module 07 →</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="module-badge">🚀 Module 06/07 · Triển khai</div>
+    <h1>Triển khai — SA đọc, kiểm tra và phối hợp</h1>
+    <p class="subtitle">SA không cần tự triển khai kỹ thuật — nhưng cần hiểu đủ để đọc đúng yêu cầu, kiểm tra đủ thông tin và phối hợp chính xác với Sales, Techsales, kỹ thuật, ISP và khách hàng.</p>
+    <div class="hero-meta">
+      <div class="meta-chip">🗂️ Nội dung: 2.3</div>
+      <div class="meta-chip">📋 7 nhóm checklist</div>
+      <div class="meta-chip">⏱️ ~15 phút</div>
+    </div>
+  </div>
+</section>
+
+<main class="page">
+
+  <!-- ===== INTRO ===== -->
+  <div class="block reveal">
+    <div class="intro-box">
+      <p>Sau khi hợp đồng/phụ lục/SOW và phương án kinh doanh đã tương đối rõ, bước triển khai là giai đoạn <strong>chuyển thông tin từ hồ sơ bán hàng sang hành động thực tế</strong> tại địa điểm khách hàng. Với Sales Admin, mục tiêu không phải là tự triển khai kỹ thuật, mà là đọc đúng yêu cầu, kiểm tra thông tin đã đủ chưa và phối hợp đúng người — đúng thời điểm.</p>
+    </div>
+  </div>
+
+  <!-- ===== HIỂU YÊU CẦU TRIỂN KHAI ===== -->
+  <div class="block reveal">
+    <div class="block-label">2.3.1 · Hiểu yêu cầu triển khai</div>
+    <h2 class="block-title">Task triển khai cần trả lời được những câu hỏi nào?</h2>
+    <p class="block-sub">Một yêu cầu triển khai đầy đủ là một "bản chuyển giao công việc" từ giai đoạn bán hàng sang giai đoạn thực hiện. Nếu thông tin chưa rõ, SA cần hỏi lại trước khi chuyển bước.</p>
+
+    <div class="q-grid">
+      <div class="q-card">
+        <div class="q-card-icon">🏢</div>
+        <div class="q-card-title">Khách hàng &amp; địa điểm</div>
+        <div class="q-card-body">Khách hàng là ai? Dịch vụ nào sẽ triển khai? Triển khai tại <strong>địa điểm nào</strong>? Đầu mối liên hệ phía khách hàng là ai?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-card-icon">👥</div>
+        <div class="q-card-title">Phụ trách nội bộ</div>
+        <div class="q-card-body">Sales/AM phụ trách là ai? TSL/Techsales phụ trách phương án là ai? <strong>Ai chịu trách nhiệm phối hợp</strong> từng hạng mục?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-card-icon">📡</div>
+        <div class="q-card-title">Hạ tầng &amp; thuê kênh</div>
+        <div class="q-card-body">Có <strong>thuê kênh từ ISP/đối tác không</strong>? Site là ONNET hay OFFNET? ISP đã xác nhận hạ tầng, vị trí bàn giao và tiến độ chưa?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-card-icon">🔧</div>
+        <div class="q-card-title">Thiết bị &amp; vật tư</div>
+        <div class="q-card-body">Có <strong>thiết bị/vật tư nào cần chuẩn bị không</strong>? Thiết bị chuẩn hay ngoài chuẩn? Đã tính trong BOM chưa?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-card-icon">⚙️</div>
+        <div class="q-card-title">Yêu cầu kỹ thuật</div>
+        <div class="q-card-body">Có yêu cầu về <strong>IP, cấu hình, backup</strong> hoặc điểm bàn giao không? Thông số này đã thể hiện đúng trong hợp đồng/BOM chưa?</div>
+      </div>
+      <div class="q-card">
+        <div class="q-card-icon">📅</div>
+        <div class="q-card-title">Kế hoạch thời gian</div>
+        <div class="q-card-body">Khi nào <strong>khảo sát, triển khai, bàn giao và nghiệm thu</strong>? Có yêu cầu ngoài giờ/cuối tuần? Rủi ro chậm tiến độ cần báo ai?</div>
+      </div>
+    </div>
+
+    <div class="note-box orange reveal">
+      <strong>Nếu thông tin trong task chưa rõ:</strong> SA cần hỏi lại trước khi chuyển bước. Thiếu thông tin ở giai đoạn này có thể làm <strong>chậm triển khai</strong> hoặc gây <strong>hiểu nhầm phạm vi dịch vụ</strong>.
+    </div>
+
+    <h3 class="block-label" style="margin-top:28px">Các nguồn thông tin SA cần đối chiếu khi đọc yêu cầu triển khai</h3>
+    <div class="source-grid reveal" style="margin-top:14px">
+      <div class="source-card">
+        <div class="source-icon">📄</div>
+        <div class="source-name">Hợp đồng / Phụ lục / SOW</div>
+        <div class="source-desc">Cho biết NetNam đã cam kết cung cấp gì cho khách hàng — là cơ sở để kiểm tra phạm vi bàn giao</div>
+        <div class="source-card-accent" style="background:#0078D4"></div>
+      </div>
+      <div class="source-card">
+        <div class="source-icon">💰</div>
+        <div class="source-name">Bảng giá / Dự toán kinh doanh</div>
+        <div class="source-desc">Cho biết dịch vụ và chi phí đã được Sales chốt theo phương án nào — đối chiếu với BOM</div>
+        <div class="source-card-accent" style="background:#FFB900"></div>
+      </div>
+      <div class="source-card">
+        <div class="source-icon">📋</div>
+        <div class="source-name">BOM của TSL/Techsales</div>
+        <div class="source-desc">Cho biết thiết bị, vật tư, thuê kênh, chi phí triển khai và hạng mục kỹ thuật liên quan</div>
+        <div class="source-card-accent" style="background:#107C10"></div>
+      </div>
+      <div class="source-card">
+        <div class="source-icon">📡</div>
+        <div class="source-name">Task thuê kênh / Kết quả ISP</div>
+        <div class="source-desc">Cho biết ONNET/OFFNET, ISP đáp ứng, vị trí bàn giao và thời gian dự kiến</div>
+        <div class="source-card-accent" style="background:#8764B8"></div>
+      </div>
+      <div class="source-card">
+        <div class="source-icon">🔨</div>
+        <div class="source-name">Task triển khai</div>
+        <div class="source-desc">Cho biết thông tin thực hiện cụ thể, đầu mối phối hợp, kế hoạch thời gian và các lưu ý khi triển khai</div>
+        <div class="source-card-accent" style="background:#E67E22"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== THUẬT NGỮ TRIỂN KHAI ===== -->
+  <div class="block reveal">
+    <div class="block-label">2.3.2 · Thuật ngữ cần biết</div>
+    <h2 class="block-title">Các thuật ngữ triển khai SA cần hiểu theo góc nhìn kinh doanh</h2>
+    <p class="block-sub">Không cần học thuật ngữ theo kiểu kỹ thuật — cần hiểu đủ để đọc task, kiểm tra BOM và phối hợp đúng khi gặp từng khái niệm.</p>
+
+    <div class="drivers-grid">
+
+      <!-- ONNET -->
+      <div class="driver-card">
+        <div class="driver-header">
+          <div class="driver-num-icon" style="background:#107C10">✅</div>
+          <div class="driver-meta">
+            <div class="driver-tag" style="color:#107C10">Hạ tầng · ONNET</div>
+            <div class="driver-title">Hạ tầng ONNET — NetNam chủ động</div>
+            <div class="driver-brief">NetNam có khả năng tự chủ hạ tầng vật lý hoặc có sẵn phương án triển khai tại địa điểm</div>
+          </div>
+          <div class="driver-toggle">▼</div>
+        </div>
+        <div class="driver-body">
+          <div class="driver-body-inner">
+            <p><em>Hiểu đơn giản:</em> ONNET là phương án NetNam chủ động hơn về hạ tầng, thường ít phụ thuộc hơn vào ISP/đối tác bên ngoài.</p>
+            <div class="def-row">
+              <div class="def-box a">
+                <div class="def-box-label">✓ Ưu điểm</div>
+                <div class="def-box-text">Tiến độ khảo sát và triển khai chủ động hơn. Ít phụ thuộc vào ISP. Có thể có 2 hướng POP cho backup.</div>
+              </div>
+              <div class="def-box b">
+                <div class="def-box-label">⚠ SA cần nhớ</div>
+                <div class="def-box-text">ONNET <strong>không có nghĩa là không phát sinh chi phí</strong>. Vẫn cần xác nhận địa điểm, điểm bàn giao, thiết bị, vật tư, lịch và điều kiện nghiệm thu.</div>
+              </div>
+            </div>
+            <ul class="sa-note-list">
+              <li>Vẫn có thể có chi phí cáp bên trong tòa nhà, vật tư, nhân công hoặc phối hợp BQL</li>
+              <li>Nếu có chi phí hạ tầng/INF phát sinh, cần đối chiếu với BOM/dự toán</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- OFFNET -->
+      <div class="driver-card">
+        <div class="driver-header">
+          <div class="driver-num-icon" style="background:#0078D4">🔗</div>
+          <div class="driver-meta">
+            <div class="driver-tag" style="color:#0078D4">Hạ tầng · OFFNET</div>
+            <div class="driver-title">Hạ tầng OFFNET — cần ISP/đối tác</div>
+            <div class="driver-brief">NetNam không chủ động được hạ tầng vật lý và cần thuê kênh hoặc phối hợp với ISP/đối tác</div>
+          </div>
+          <div class="driver-toggle">▼</div>
+        </div>
+        <div class="driver-body">
+          <div class="driver-body-inner">
+            <p><em>Hiểu đơn giản:</em> OFFNET là phương án cần thêm một bên thứ ba tham gia vào quá trình cung cấp dịch vụ, thường là ISP hoặc đơn vị quản lý hạ tầng.</p>
+            <ul class="sa-note-list">
+              <li>Cần theo dõi task thuê kênh và phản hồi ISP</li>
+              <li>Cần biết ISP bàn giao tại đâu: cổng tòa nhà, tập điểm cáp, tầng kỹ thuật hay rack khách hàng</li>
+              <li>Có thể phát sinh: phí thuê kênh, phí hòa mạng, phí kéo cáp, phí hạ tầng tòa nhà hoặc chi phí triển khai nội bộ</li>
+              <li>Tiến độ triển khai có thể phụ thuộc vào ISP, tòa nhà, khu công nghiệp hoặc khách hàng</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- BACKUP LINK -->
+      <div class="driver-card">
+        <div class="driver-header">
+          <div class="driver-num-icon" style="background:#8764B8">🔁</div>
+          <div class="driver-meta">
+            <div class="driver-tag" style="color:#8764B8">Thiết kế · Dự phòng</div>
+            <div class="driver-title">Backup link / Đường dự phòng</div>
+            <div class="driver-brief">Tuyến dự phòng cho dịch vụ chính khi khách hàng cần tăng độ ổn định</div>
+          </div>
+          <div class="driver-toggle">▼</div>
+        </div>
+        <div class="driver-body">
+          <div class="driver-body-inner">
+            <p>Backup có thể là một đường truyền thứ hai, kênh thuê từ ISP khác, hoặc giải pháp dự phòng như <strong>5G2B/LEO</strong> tùy phương án.</p>
+            <ul class="sa-note-list">
+              <li>Backup <strong>ảnh hưởng đến chi phí, thiết bị, cấu hình, hợp đồng và thời gian triển khai</strong></li>
+              <li>Nếu hợp đồng/bảng giá có ghi backup, kiểm tra BOM/task triển khai đã thể hiện phần backup chưa</li>
+              <li>Backup link là thông tin bán hàng có giá trị — giúp khách hàng giảm rủi ro gián đoạn</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- IP -->
+      <div class="driver-card">
+        <div class="driver-header">
+          <div class="driver-num-icon" style="background:#E67E22">🌐</div>
+          <div class="driver-meta">
+            <div class="driver-tag" style="color:#E67E22">Kỹ thuật · IP</div>
+            <div class="driver-title">IP và thông tin cấu hình liên quan</div>
+            <div class="driver-brief">Dữ liệu kỹ thuật cần để bàn giao và vận hành dịch vụ — SA không tự cấu hình nhưng cần kiểm tra đã đủ thông tin chưa</div>
+          </div>
+          <div class="driver-toggle">▼</div>
+        </div>
+        <div class="driver-body">
+          <div class="driver-body-inner">
+            <p>IP và thông tin cấu hình là dữ liệu kỹ thuật cần để bàn giao và vận hành dịch vụ. SA không cần tự cấu hình, nhưng cần biết thông tin này có ảnh hưởng đến hồ sơ và bàn giao.</p>
+            <ul class="sa-note-list">
+              <li>Có yêu cầu IP public tĩnh không? Có bao nhiêu IP?</li>
+              <li>Thông tin IP có cần ghi trong hợp đồng, phụ lục, biên bản bàn giao hoặc email xác nhận không?</li>
+              <li>Nếu thuê kênh từ ISP, ISP có đáp ứng IP public tĩnh theo yêu cầu không?</li>
+              <li>Tham chiếu nhanh: IP tĩnh = cố định, luôn giống nhau; IP động = tự động gán, có thể thay đổi</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ĐIỂM BÀN GIAO -->
+      <div class="driver-card">
+        <div class="driver-header">
+          <div class="driver-num-icon" style="background:#D83B01">📍</div>
+          <div class="driver-meta">
+            <div class="driver-tag" style="color:#D83B01">Triển khai · Nghiệm thu</div>
+            <div class="driver-title">Điểm bàn giao dịch vụ</div>
+            <div class="driver-brief">Vị trí NetNam/ISP hoàn tất bàn giao dịch vụ cho khách hàng — ảnh hưởng trực tiếp đến chi phí và trách nhiệm</div>
+          </div>
+          <div class="driver-toggle">▼</div>
+        </div>
+        <div class="driver-body">
+          <div class="driver-body-inner">
+            <p>Điểm bàn giao là vị trí NetNam/ISP hoàn tất việc bàn giao dịch vụ cho khách hàng. Các điểm bàn giao phổ biến: tủ rack khách hàng, phòng server, tầng kỹ thuật, cổng tòa nhà/nhà máy, POP/tập điểm cáp gần khách hàng.</p>
+            <p>Điểm bàn giao ảnh hưởng đến:</p>
+            <ul class="sa-note-list">
+              <li>Chi phí kéo cáp hoặc hạ tầng bên trong (nếu ISP chỉ bàn giao ở ngoài)</li>
+              <li>Trách nhiệm của NetNam, ISP, tòa nhà và khách hàng</li>
+              <li>Điều kiện nghiệm thu — ai kiểm tra, tại đâu, bằng gì</li>
+              <li>Rủi ro phát sinh nếu không làm rõ trước khi triển khai</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- THIẾT BỊ CHUẨN / NGOÀI CHUẨN -->
+      <div class="driver-card">
+        <div class="driver-header">
+          <div class="driver-num-icon" style="background:#00897B">🖥️</div>
+          <div class="driver-meta">
+            <div class="driver-tag" style="color:#00897B">Thiết bị · Chuẩn bị</div>
+            <div class="driver-title">Thiết bị chuẩn và thiết bị ngoài chuẩn</div>
+            <div class="driver-brief">Phân biệt thiết bị đã có sẵn trong phương án quen thuộc với thiết bị cần mua sắm thêm</div>
+          </div>
+          <div class="driver-toggle">▼</div>
+        </div>
+        <div class="driver-body">
+          <div class="driver-body-inner">
+            <div class="def-row">
+              <div class="def-box a">
+                <div class="def-box-label">✓ Thiết bị chuẩn</div>
+                <div class="def-box-text">Thiết bị NetNam đã có sẵn hoặc đã chuẩn hóa cho các kịch bản triển khai thông thường. Dễ chuẩn bị hơn, ít phát sinh thủ tục mua sắm hơn.</div>
+              </div>
+              <div class="def-box b">
+                <div class="def-box-label">⚠ Thiết bị ngoài chuẩn</div>
+                <div class="def-box-text">NetNam không có sẵn, hoặc khách hàng/phương án kỹ thuật yêu cầu thiết bị khác với danh mục chuẩn.</div>
+              </div>
+            </div>
+            <ul class="sa-note-list">
+              <li>Thiết bị ngoài chuẩn có thể cần mua sắm và ảnh hưởng thời gian triển khai</li>
+              <li>Có thể cần phê duyệt chi phí hoặc thủ tục nội bộ</li>
+              <li>Kiểm tra trong BOM: thiết bị đã ghi rõ là chuẩn hay ngoài chuẩn chưa?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- VẬT TƯ / CÁP -->
+      <div class="driver-card">
+        <div class="driver-header">
+          <div class="driver-num-icon" style="background:#00BCF2">🔌</div>
+          <div class="driver-meta">
+            <div class="driver-tag" style="color:#00BCF2">Vật tư · Chi phí</div>
+            <div class="driver-title">Vật tư, cáp, module, phụ kiện</div>
+            <div class="driver-brief">Các thành phần triển khai thực tế tại site — cần nhìn như chi phí và điều kiện triển khai, không chỉ là thuật ngữ kỹ thuật</div>
+          </div>
+          <div class="driver-toggle">▼</div>
+        </div>
+        <div class="driver-body">
+          <div class="driver-body-inner">
+            <p>Vật tư bao gồm: dây cáp, module/SFP, converter, phụ kiện rack, patch cord, vật tư kéo cáp... Với SA, nhóm này cần được nhìn như <strong>chi phí và điều kiện triển khai</strong>.</p>
+            <ul class="sa-note-list">
+              <li>Thiếu vật tư hoặc chưa tính chi phí → quá trình triển khai có thể bị <strong>chậm hoặc phát sinh thêm dự toán</strong></li>
+              <li>Kiểm tra BOM: vật tư/cáp/module/phụ kiện đã được tính chưa?</li>
+              <li>Ai chịu trách nhiệm chuẩn bị vật tư — NetNam, ISP, khách hàng hay INF?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- PHỐI HỢP ĐỐI NGOẠI -->
+      <div class="driver-card">
+        <div class="driver-header">
+          <div class="driver-num-icon" style="background:#D83B01">🤝</div>
+          <div class="driver-meta">
+            <div class="driver-tag" style="color:#D83B01">Phối hợp · Đối ngoại</div>
+            <div class="driver-title">Yêu cầu phối hợp với khách hàng / đối tác / ISP</div>
+            <div class="driver-brief">Một số việc triển khai không thể hoàn tất nếu thiếu phối hợp từ bên ngoài NetNam</div>
+          </div>
+          <div class="driver-toggle">▼</div>
+        </div>
+        <div class="driver-body">
+          <div class="driver-body-inner">
+            <p>SA cần kiểm tra và theo dõi các điều kiện phối hợp sau:</p>
+            <ul class="sa-note-list">
+              <li>Khách hàng đã xác nhận lịch khảo sát/triển khai chưa? Có người mở cửa/phối hợp tại site không?</li>
+              <li>Tòa nhà/khu công nghiệp có yêu cầu <strong>đăng ký thi công</strong> không? Cần giấy phép, danh sách nhân sự, thông tin xe, CCCD hoặc đăng ký trước?</li>
+              <li>ISP đã xác nhận lịch bàn giao chưa?</li>
+              <li>Ai là người ký nghiệm thu sau khi hoàn tất?</li>
+            </ul>
+            <div class="note-box warning" style="margin-top:12px">
+              <strong>Lưu ý:</strong> Thiếu bất kỳ điều kiện phối hợp nào ở trên đều có thể làm chậm toàn bộ tiến độ triển khai, kể cả khi NetNam đã sẵn sàng về kỹ thuật.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end drivers-grid -->
+  </div>
+
+  <!-- ===== CHECKLIST ===== -->
+  <div class="block reveal">
+    <div class="block-label">2.3.3 · Checklist kiểm tra</div>
+    <h2 class="block-title">7 nhóm SA cần kiểm tra trước và trong quá trình triển khai</h2>
+    <p class="block-sub">Click vào từng nhóm để xem chi tiết các mục cần kiểm tra. Dùng checklist này như một thói quen trước khi chuyển bất kỳ task nào sang giai đoạn triển khai.</p>
+
+    <div class="checklist-section">
+      <div class="checklist-head">
+        <div class="cl-num c1">1</div>
+        <div class="cl-meta">
+          <div class="cl-title">🏢 Thông tin khách hàng và địa điểm</div>
+          <div class="cl-count">4 mục cần kiểm tra</div>
+        </div>
+        <div class="cl-toggle">▼</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-body-inner">
+          <div class="cl-item">Tên khách hàng đã đúng chưa — khớp với hợp đồng?</div>
+          <div class="cl-item">Địa chỉ triển khai có đầy đủ chưa — số nhà, đường, quận, tỉnh/thành?</div>
+          <div class="cl-item">Có thông tin tầng/phòng/rack/cổng vào không?</div>
+          <div class="cl-item">Có đầu mối liên hệ phía khách hàng chưa — tên, số điện thoại, email?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="checklist-section">
+      <div class="checklist-head">
+        <div class="cl-num c2">2</div>
+        <div class="cl-meta">
+          <div class="cl-title">🔧 Thông tin dịch vụ</div>
+          <div class="cl-count">3 mục cần kiểm tra</div>
+        </div>
+        <div class="cl-toggle">▼</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-body-inner">
+          <div class="cl-item">Dịch vụ cần triển khai là gì: DIA, truyền số liệu, SD-WAN, MISP, HSIA, NetCloudX hay dịch vụ khác?</div>
+          <div class="cl-item">Dịch vụ có backup link không? Backup theo phương án nào?</div>
+          <div class="cl-item">Có yêu cầu IP, băng thông, SLA hoặc thời gian hỗ trợ không — đã ghi đúng trong hợp đồng chưa?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="checklist-section">
+      <div class="checklist-head">
+        <div class="cl-num c3">3</div>
+        <div class="cl-meta">
+          <div class="cl-title">📄 Thông tin hợp đồng / BOM / SOW</div>
+          <div class="cl-count">3 mục cần kiểm tra</div>
+        </div>
+        <div class="cl-toggle">▼</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-body-inner">
+          <div class="cl-item">Hợp đồng/phụ lục/SOW đã thể hiện đúng phạm vi chưa — khớp với phương án Techsales?</div>
+          <div class="cl-item">BOM đã có đủ thiết bị, vật tư, thuê kênh, chi phí triển khai chưa?</div>
+          <div class="cl-item">Có hạng mục nào trong BOM cần hỏi lại TSL/Techsales trước khi chuyển triển khai không?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="checklist-section">
+      <div class="checklist-head">
+        <div class="cl-num c4">4</div>
+        <div class="cl-meta">
+          <div class="cl-title">📡 Thông tin thuê kênh / hạ tầng</div>
+          <div class="cl-count">5 mục cần kiểm tra</div>
+        </div>
+        <div class="cl-toggle">▼</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-body-inner">
+          <div class="cl-item">Site là ONNET hay OFFNET?</div>
+          <div class="cl-item">Nếu OFFNET: ISP nào đang được chọn? ISP đã xác nhận có hạ tầng chưa?</div>
+          <div class="cl-item">ISP bàn giao ở đâu — cổng tòa nhà, tập điểm cáp, tầng kỹ thuật hay rack khách hàng?</div>
+          <div class="cl-item">Có phát sinh kéo cáp/hạ tầng bên trong không? INF đã khảo sát và có dự toán chưa?</div>
+          <div class="cl-item">Tiến độ thuê kênh có ảnh hưởng đến ngày triển khai không?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="checklist-section">
+      <div class="checklist-head">
+        <div class="cl-num c5">5</div>
+        <div class="cl-meta">
+          <div class="cl-title">🖥️ Thiết bị và vật tư</div>
+          <div class="cl-count">4 mục cần kiểm tra</div>
+        </div>
+        <div class="cl-toggle">▼</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-body-inner">
+          <div class="cl-item">Thiết bị là chuẩn hay ngoài chuẩn?</div>
+          <div class="cl-item">Thiết bị có sẵn trong kho hay cần mua sắm — nếu mua thì mất bao lâu?</div>
+          <div class="cl-item">Vật tư/cáp/module/phụ kiện đã được tính trong BOM chưa?</div>
+          <div class="cl-item">Ai chịu trách nhiệm chuẩn bị thiết bị/vật tư — NetNam, ISP, khách hàng hay INF?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="checklist-section">
+      <div class="checklist-head">
+        <div class="cl-num c6">6</div>
+        <div class="cl-meta">
+          <div class="cl-title">📅 Kế hoạch thời gian</div>
+          <div class="cl-count">5 mục cần kiểm tra</div>
+        </div>
+        <div class="cl-toggle">▼</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-body-inner">
+          <div class="cl-item">Khi nào khảo sát? Đã xác nhận lịch với khách hàng chưa?</div>
+          <div class="cl-item">Khi nào triển khai? Khi nào dự kiến bàn giao?</div>
+          <div class="cl-item">Có yêu cầu triển khai ngoài giờ/cuối tuần không — phát sinh chi phí gì?</div>
+          <div class="cl-item">Có rủi ro chậm tiến độ cần báo Sales/khách hàng không?</div>
+          <div class="cl-item">ISP đã xác nhận lịch bàn giao kênh phù hợp với lịch triển khai chưa?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="checklist-section">
+      <div class="checklist-head">
+        <div class="cl-num c7">7</div>
+        <div class="cl-meta">
+          <div class="cl-title">✅ Điều kiện nghiệm thu</div>
+          <div class="cl-count">4 mục cần kiểm tra</div>
+        </div>
+        <div class="cl-toggle">▼</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-body-inner">
+          <div class="cl-item">Bàn giao dịch vụ tại đâu — rack, phòng server, tầng kỹ thuật hay cổng tòa nhà?</div>
+          <div class="cl-item">Ai kiểm tra và xác nhận dịch vụ hoạt động đúng?</div>
+          <div class="cl-item">Ai ký nghiệm thu — đầu mối phía khách hàng là ai?</div>
+          <div class="cl-item">Có cần biên bản bàn giao, thông tin IP, ảnh hiện trường hoặc tài liệu kèm theo không?</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sales-quote reveal" style="margin-top:20px">
+      <div class="sales-quote-label">💬 Nguyên tắc vàng</div>
+      <blockquote>Trước khi chuyển bất kỳ task nào sang triển khai, SA nên tự hỏi: <strong>"Nếu kỹ thuật bắt đầu làm ngay bây giờ — họ có đủ thông tin để không cần gọi lại hỏi SA không?"</strong> Nếu câu trả lời là không chắc, đó là dấu hiệu cần bổ sung thêm trước.
+      </blockquote>
+    </div>
+  </div>
+
+  <!-- ===== CÁCH NHỚ NHANH ===== -->
+  <div class="block reveal">
+    <div class="block-label">2.3.4 · Cách nhớ nhanh</div>
+    <h2 class="block-title">SA giữ vai trò điều phối hồ sơ và thông tin</h2>
+    <p class="block-sub">Không cần làm thay kỹ thuật — cần đảm bảo 7 yếu tố "đúng" trước khi triển khai bắt đầu.</p>
+
+    <div class="summary-card reveal">
+      <h3>🗂️ Tổng kết Module 06 — Triển khai</h3>
+      <p class="summary-sub">Câu nhớ nhanh cho toàn bộ phần triển khai</p>
+      <div class="summary-sentence">
+        "Triển khai là lúc SA kiểm tra xem <strong>hồ sơ bán hàng đã đủ điều kiện</strong> để kỹ thuật thực hiện và khách hàng nghiệm thu hay chưa."
+      </div>
+      <p style="color:rgba(255,255,255,.6);font-size:13px;margin-bottom:16px">SA không cần làm thay kỹ thuật — nhưng cần đảm bảo 7 yếu tố "đúng":</p>
+      <div class="seven-grid">
+        <div class="seven-item">
+          <div class="seven-item-icon">🏢</div>
+          <div class="seven-item-label">Đúng khách hàng</div>
+        </div>
+        <div class="seven-item">
+          <div class="seven-item-icon">⚡</div>
+          <div class="seven-item-label">Đúng dịch vụ</div>
+        </div>
+        <div class="seven-item">
+          <div class="seven-item-icon">📍</div>
+          <div class="seven-item-label">Đúng địa điểm</div>
+        </div>
+        <div class="seven-item">
+          <div class="seven-item-icon">🔗</div>
+          <div class="seven-item-label">Đúng hạ tầng</div>
+        </div>
+        <div class="seven-item">
+          <div class="seven-item-icon">🖥️</div>
+          <div class="seven-item-label">Đúng thiết bị / vật tư</div>
+        </div>
+        <div class="seven-item">
+          <div class="seven-item-icon">📅</div>
+          <div class="seven-item-label">Đúng thời gian</div>
+        </div>
+        <div class="seven-item">
+          <div class="seven-item-icon">✅</div>
+          <div class="seven-item-label">Đúng điều kiện bàn giao</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <a href="05-ha-tang-cap.html" class="bnav-btn">← Module 05: Hạ tầng cáp</a>
+    <span class="bnav-center">Module 06 / 07</span>
+    <a href="07-vi-du-thuc-te.html" class="bnav-btn next">Module 07: Ví dụ thực tế →</a>
+  </nav>
+
+</main>
+
+<script>
+// ===== SCROLL REVEAL =====
+const io = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ===== DRIVER CARDS ACCORDION =====
+document.querySelectorAll('.driver-card').forEach(card => {
+  card.querySelector('.driver-header').addEventListener('click', () => {
+    const wasActive = card.classList.contains('active');
+    document.querySelectorAll('.driver-card').forEach(c => c.classList.remove('active'));
+    if (!wasActive) {
+      card.classList.add('active');
+      setTimeout(() => card.scrollIntoView({ behavior:'smooth', block:'nearest' }), 100);
+    }
+  });
+});
+// Auto-open first driver card
+setTimeout(() => document.querySelector('.driver-card').classList.add('active'), 700);
+
+// ===== CHECKLIST ACCORDION =====
+document.querySelectorAll('.checklist-section').forEach(sec => {
+  sec.querySelector('.checklist-head').addEventListener('click', () => {
+    const wasOpen = sec.classList.contains('open');
+    document.querySelectorAll('.checklist-section').forEach(s => s.classList.remove('open'));
+    if (!wasOpen) {
+      sec.classList.add('open');
+      setTimeout(() => sec.scrollIntoView({ behavior:'smooth', block:'nearest' }), 100);
+    }
+  });
+});
+// Auto-open first checklist
+setTimeout(() => document.querySelector('.checklist-section').classList.add('open'), 900);
+</script>
+</body>
+</html>

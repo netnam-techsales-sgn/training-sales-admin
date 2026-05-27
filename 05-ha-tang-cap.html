@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 05 · Hạ tầng cáp & Hướng cáp — SA Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#0078D4;--primary-dark:#005A9E;--primary-light:#50B0F0;
+  --secondary:#00BCF2;--accent:#FFB900;--success:#107C10;--danger:#D83B01;
+  --purple:#8764B8;--purple-dark:#6B4FA0;--purple-light:#C3A6E8;
+  --dark:#050F1E;--dark-2:#0D1F3C;--white:#fff;
+  --gray-1:#F5F8FC;--gray-2:#EEF2F7;--gray-3:#D1DCE8;
+  --text:#1A202C;--text-light:#4A5568;--text-muted:#718096;
+  --shadow-sm:0 2px 12px rgba(0,120,212,.07);
+  --shadow-md:0 8px 32px rgba(0,120,212,.13);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.15);
+  --radius:16px;--radius-sm:10px;
+  --tr:all .3s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--gray-1);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* ===== TOP NAV ===== */
+.top-nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(5,15,30,.92);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  padding:0 32px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.nav-left{display:flex;align-items:center;gap:12px}
+.nav-back{
+  display:flex;align-items:center;gap:8px;
+  color:rgba(255,255,255,.6);text-decoration:none;
+  font-size:14px;font-weight:500;padding:6px 12px;border-radius:8px;
+  transition:var(--tr);
+}
+.nav-back:hover{color:white;background:rgba(255,255,255,.08)}
+.nav-sep{color:rgba(255,255,255,.2)}
+.nav-title{color:rgba(255,255,255,.75);font-size:14px;font-weight:600}
+.nav-right{display:flex;gap:8px}
+.nav-btn{
+  display:flex;align-items:center;gap:6px;
+  color:rgba(255,255,255,.55);text-decoration:none;
+  font-size:13px;font-weight:500;padding:7px 14px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.1);transition:var(--tr);
+}
+.nav-btn:hover{color:white;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07)}
+.nav-btn.prim{background:var(--purple);border-color:var(--purple);color:white}
+.nav-btn.prim:hover{background:var(--purple-dark)}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;
+  background:linear-gradient(140deg,#050F1E 0%,#1A0A3D 50%,#2D1260 100%);
+  padding:100px 24px 72px;overflow:hidden;text-align:center;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(135,100,184,.06) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(135,100,184,.06) 1px,transparent 1px);
+  background-size:50px 50px;
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 600px 400px at 60% 40%,rgba(135,100,184,.25) 0%,transparent 70%),
+             radial-gradient(ellipse 400px 300px at 20% 65%,rgba(195,166,232,.12) 0%,transparent 60%);
+  pointer-events:none;
+}
+.hero-inner{position:relative;z-index:2;max-width:760px;margin:0 auto}
+.module-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(135,100,184,.2);border:1px solid rgba(195,166,232,.4);
+  border-radius:50px;padding:7px 18px;font-size:12px;font-weight:700;
+  letter-spacing:1px;color:#C3A6E8;margin-bottom:28px;text-transform:uppercase;
+  animation:fadeUp .6s ease both;
+}
+.hero h1{
+  font-size:clamp(28px,4.5vw,52px);font-weight:900;letter-spacing:-1.5px;
+  line-height:1.1;margin-bottom:20px;
+  background:linear-gradient(90deg,#fff 0%,#DDD0F5 60%,#C3A6E8 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:fadeUp .6s ease .1s both;
+}
+.hero .subtitle{
+  font-size:17px;color:rgba(255,255,255,.6);line-height:1.65;
+  margin-bottom:40px;animation:fadeUp .6s ease .2s both;
+}
+.hero-meta{
+  display:flex;align-items:center;justify-content:center;
+  gap:12px;flex-wrap:wrap;animation:fadeUp .6s ease .3s both;
+}
+.meta-chip{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:50px;padding:8px 18px;font-size:13px;
+  color:rgba(255,255,255,.7);font-weight:500;
+}
+
+/* ===== PAGE CONTAINER ===== */
+.page{max-width:1100px;margin:0 auto;padding:56px 24px 80px}
+.block{margin-bottom:52px}
+.block-label{
+  font-size:11px;font-weight:800;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;
+}
+.block-title{font-size:22px;font-weight:800;color:var(--text);margin-bottom:8px;letter-spacing:-.5px}
+.block-sub{font-size:14px;color:var(--text-muted);margin-bottom:24px;line-height:1.6}
+
+/* ===== INTRO BOX ===== */
+.intro-box{
+  background:white;border-radius:var(--radius);padding:28px 32px;
+  box-shadow:var(--shadow-sm);border-left:5px solid var(--purple);
+}
+.intro-box p{font-size:15px;color:var(--text-light);line-height:1.75}
+.intro-box strong{color:var(--purple-dark)}
+
+/* ===== CONCEPT CARD (dark header) ===== */
+.concept-card{
+  background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;
+}
+.concept-card-head{
+  background:linear-gradient(135deg,var(--dark) 0%,var(--dark-2) 100%);
+  padding:24px 28px;display:flex;align-items:center;gap:18px;
+}
+.concept-icon{
+  width:52px;height:52px;border-radius:14px;
+  background:rgba(135,100,184,.2);border:1px solid rgba(195,166,232,.3);
+  display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;
+}
+.concept-card-head h3{font-size:18px;font-weight:800;color:white;line-height:1.3}
+.concept-card-head p{font-size:13px;color:rgba(255,255,255,.55);margin-top:4px;line-height:1.5}
+.concept-card-body{padding:24px 28px}
+.concept-card-body p{font-size:14px;color:var(--text-light);line-height:1.75;margin-bottom:12px}
+.concept-card-body p:last-child{margin-bottom:0}
+
+/* ===== SEGMENT GRID (3 phân đoạn) ===== */
+.seg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.seg-card{
+  background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  overflow:hidden;transition:transform .2s,box-shadow .2s;
+}
+.seg-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.seg-card-top{height:6px}
+.seg-card-top.inside{background:linear-gradient(90deg,#8764B8,#C3A6E8)}
+.seg-card-top.outside{background:linear-gradient(90deg,#0078D4,#00BCF2)}
+.seg-card-top.core{background:linear-gradient(90deg,#107C10,#34C759)}
+.seg-card-body{padding:20px 22px}
+.seg-num{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;color:white;margin-bottom:14px;
+}
+.seg-num.inside{background:var(--purple)}
+.seg-num.outside{background:var(--primary)}
+.seg-num.core{background:var(--success)}
+.seg-name{font-size:15px;font-weight:800;color:var(--text);margin-bottom:8px}
+.seg-desc{font-size:13px;color:var(--text-light);line-height:1.6;margin-bottom:12px}
+.seg-points{list-style:none;display:flex;flex-direction:column;gap:6px}
+.seg-points li{
+  display:flex;align-items:flex-start;gap:8px;
+  font-size:12.5px;color:var(--text-light);line-height:1.5;
+}
+.seg-points li::before{content:'→';flex-shrink:0;color:var(--text-muted);font-weight:700;margin-top:1px}
+
+/* ===== SECTION IMAGE BLOCK ===== */
+.section-img-block{
+  background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  padding:24px;overflow:hidden;
+}
+.section-img-block .img-label{
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;
+  color:var(--text-muted);margin-bottom:12px;
+}
+.section-img-block img{
+  width:100%;border-radius:10px;display:block;cursor:zoom-in;
+  transition:opacity .2s;border:1px solid var(--gray-3);
+}
+.section-img-block img:hover{opacity:.88}
+
+/* ===== KEY TAKEAWAY BOX ===== */
+.takeaway-box{
+  background:rgba(135,100,184,.06);border:1px solid rgba(135,100,184,.18);
+  border-left:4px solid var(--purple);border-radius:10px;
+  padding:16px 20px;margin-top:8px;
+}
+.takeaway-box-label{
+  font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--purple-dark);margin-bottom:10px;display:flex;align-items:center;gap:6px;
+}
+.takeaway-box ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.takeaway-box ul li{
+  display:flex;align-items:flex-start;gap:9px;
+  font-size:13.5px;color:var(--text-light);line-height:1.6;
+}
+.takeaway-box ul li::before{content:'→';color:var(--purple);font-weight:700;flex-shrink:0;margin-top:2px}
+
+/* ===== NOTE BOX ===== */
+.note-box{
+  background:rgba(0,120,212,.06);border:1px solid rgba(0,120,212,.15);
+  border-radius:10px;padding:14px 18px;margin-top:8px;
+  font-size:13.5px;color:var(--text-light);line-height:1.6;
+}
+.note-box strong{color:var(--primary-dark)}
+.note-box.warning{background:rgba(255,185,0,.07);border-color:rgba(255,185,0,.25)}
+.note-box.warning strong{color:#8a6000}
+.note-box.purple{background:rgba(135,100,184,.07);border-color:rgba(135,100,184,.2)}
+.note-box.purple strong{color:var(--purple-dark)}
+
+/* ===== SALES QUOTE ===== */
+.sales-quote{
+  background:linear-gradient(135deg,rgba(255,185,0,.1),rgba(255,185,0,.05));
+  border:1px solid rgba(255,185,0,.3);border-left:4px solid var(--accent);
+  border-radius:10px;padding:18px 22px;margin-top:8px;
+}
+.sales-quote-label{
+  font-size:11px;font-weight:800;letter-spacing:.8px;
+  text-transform:uppercase;color:#8a6000;margin-bottom:8px;
+}
+.sales-quote blockquote{font-size:14px;color:var(--text);line-height:1.7;font-style:italic}
+.sales-quote blockquote strong{font-style:normal;color:var(--primary-dark)}
+
+/* ===== DIRECTION CARDS (hướng cáp) ===== */
+.direction-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.dir-card{
+  background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  overflow:hidden;
+}
+.dir-card-head{
+  padding:18px 22px;
+  display:flex;align-items:center;gap:14px;
+}
+.dir-card-head.onnet{background:linear-gradient(135deg,rgba(16,124,16,.1),rgba(52,199,89,.06));border-bottom:2px solid rgba(16,124,16,.2)}
+.dir-card-head.offnet{background:linear-gradient(135deg,rgba(0,120,212,.1),rgba(0,188,242,.06));border-bottom:2px solid rgba(0,120,212,.2)}
+.dir-icon{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.dir-icon.onnet{background:rgba(16,124,16,.15)}
+.dir-icon.offnet{background:rgba(0,120,212,.15)}
+.dir-card-head h4{font-size:15px;font-weight:800;color:var(--text)}
+.dir-card-head p{font-size:12px;color:var(--text-muted);margin-top:3px}
+.dir-card-body{padding:16px 22px}
+.dir-card-body ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.dir-card-body ul li{
+  display:flex;align-items:flex-start;gap:8px;
+  font-size:13px;color:var(--text-light);line-height:1.55;
+}
+.dir-card-body ul li::before{font-weight:700;flex-shrink:0;margin-top:1px}
+.dir-card-body.onnet ul li::before{content:'✓';color:var(--success)}
+.dir-card-body.offnet ul li::before{content:'→';color:var(--primary)}
+
+/* ===== CABLE TYPE GRID ===== */
+.cable-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.cable-card{
+  background:white;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);
+  padding:18px 16px;border-top:4px solid;
+}
+.cable-card.underground{border-color:#8764B8}
+.cable-card.aerial{border-color:#0078D4}
+.cable-card.indoor{border-color:#107C10}
+.cable-card-icon{font-size:26px;margin-bottom:10px}
+.cable-card-name{font-size:13px;font-weight:800;color:var(--text);margin-bottom:6px}
+.cable-card-desc{font-size:12.5px;color:var(--text-light);line-height:1.55}
+
+/* ===== TUNNEL EXPLAINER ===== */
+.tunnel-flow{
+  display:flex;align-items:center;gap:0;flex-wrap:nowrap;overflow-x:auto;
+  padding:16px 0;margin:16px 0;
+}
+.tunnel-node{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:14px 12px;background:white;border-radius:12px;
+  box-shadow:var(--shadow-sm);min-width:120px;text-align:center;flex-shrink:0;
+}
+.tunnel-node-icon{font-size:24px;margin-bottom:4px}
+.tunnel-node-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
+.tunnel-node-name{font-size:12px;font-weight:700;color:var(--text);line-height:1.3}
+.tunnel-arrow{
+  padding:0 8px;font-size:18px;color:var(--text-muted);
+  flex-shrink:0;display:flex;align-items:center;
+}
+.tunnel-arrow.highlight{color:var(--primary)}
+.tunnel-arrow.tunnel-link{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.tunnel-arrow.tunnel-link span{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--purple);white-space:nowrap}
+
+/* ===== INCIDENT GRID ===== */
+.incident-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.incident-card{
+  background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  overflow:hidden;
+}
+.incident-card-head{
+  padding:16px 20px;display:flex;align-items:center;gap:12px;
+}
+.incident-card-head.inside{background:rgba(135,100,184,.08);border-bottom:2px solid rgba(135,100,184,.2)}
+.incident-card-head.outside{background:rgba(216,59,1,.08);border-bottom:2px solid rgba(216,59,1,.2)}
+.incident-card-head.core{background:rgba(16,124,16,.08);border-bottom:2px solid rgba(16,124,16,.2)}
+.incident-card-icon{font-size:22px}
+.incident-card-head h4{font-size:14px;font-weight:800;color:var(--text)}
+.incident-card-body{padding:14px 20px}
+.incident-card-body ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.incident-card-body ul li{
+  display:flex;align-items:flex-start;gap:8px;
+  font-size:12.5px;color:var(--text-light);line-height:1.5;
+}
+.incident-card-body ul li::before{content:'⚠';font-size:11px;flex-shrink:0;margin-top:2px}
+
+/* ===== 2-IMG GALLERY ===== */
+.img-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.img-2col .section-img-block{margin:0}
+
+/* ===== SUMMARY CARD ===== */
+.summary-card{
+  background:linear-gradient(135deg,var(--dark) 0%,var(--dark-2) 100%);
+  border-radius:var(--radius);padding:40px;color:white;
+  border:1px solid rgba(255,255,255,.07);
+}
+.summary-card h3{font-size:20px;font-weight:800;margin-bottom:8px;letter-spacing:-.3px}
+.summary-sub{font-size:14px;color:rgba(255,255,255,.55);margin-bottom:28px;line-height:1.6}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.summary-item{
+  background:rgba(255,255,255,.06);border-radius:10px;
+  padding:16px;border:1px solid rgba(255,255,255,.08);
+}
+.summary-item-icon{font-size:24px;margin-bottom:8px}
+.summary-item-title{font-size:13px;font-weight:700;color:rgba(255,255,255,.9);margin-bottom:4px}
+.summary-item-desc{font-size:11.5px;color:rgba(255,255,255,.45);line-height:1.5}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:24px 0 0;border-top:1px solid var(--gray-3);
+  flex-wrap:wrap;gap:12px;margin-top:48px;
+}
+.bnav-btn{
+  display:flex;align-items:center;gap:10px;padding:12px 22px;
+  border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;
+  transition:var(--tr);text-decoration:none;
+  border:2px solid var(--gray-3);color:var(--text-light);background:white;
+}
+.bnav-btn:hover{border-color:var(--purple);color:var(--purple);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.bnav-btn.next{background:var(--purple);border-color:var(--purple);color:white}
+.bnav-btn.next:hover{background:var(--purple-dark);box-shadow:0 6px 20px rgba(135,100,184,.4)}
+.bnav-center{font-size:13px;color:var(--text-muted);font-weight:500}
+
+/* ===== LIGHTBOX ===== */
+.module-img-wrap img,.section-img-block img{cursor:zoom-in;transition:opacity .2s}
+.module-img-wrap img:hover,.section-img-block img:hover{opacity:.88}
+.lightbox-overlay{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(5,15,30,.92);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease;
+}
+.lightbox-overlay.open{opacity:1;visibility:visible}
+.lightbox-img-wrap{
+  position:relative;max-width:90vw;max-height:88vh;
+  transform:scale(.88);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.lightbox-overlay.open .lightbox-img-wrap{transform:scale(1)}
+.lightbox-img-wrap img{
+  display:block;max-width:90vw;max-height:82vh;
+  border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,.6);
+  object-fit:contain;background:#0D1F3C;padding:8px;cursor:default;
+}
+.lightbox-caption{text-align:center;margin-top:12px;font-size:13px;color:rgba(255,255,255,.55);font-style:italic}
+.lightbox-close{
+  position:absolute;top:-14px;right:-14px;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.15);border:none;cursor:pointer;
+  color:white;font-size:18px;display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.lightbox-close:hover{background:rgba(255,255,255,.28)}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .5s ease,transform .5s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .top-nav{padding:0 16px}
+  .nav-title{display:none}
+  .hero{padding:90px 16px 56px}
+  .page{padding:36px 16px 60px}
+  .seg-grid{grid-template-columns:1fr}
+  .cable-grid{grid-template-columns:1fr}
+  .direction-grid{grid-template-columns:1fr}
+  .incident-grid{grid-template-columns:1fr}
+  .img-2col{grid-template-columns:1fr}
+  .summary-grid{grid-template-columns:1fr 1fr}
+  .bottom-nav{flex-direction:column}
+  .bnav-btn{width:100%;justify-content:center}
+}
+@media(max-width:480px){
+  .summary-grid{grid-template-columns:1fr}
+  .tunnel-flow{flex-wrap:wrap;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-left">
+    <a href="index.html" class="nav-back">← Trang chủ</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-title">Module 05 · Hạ tầng cáp &amp; Hướng cáp</span>
+  </div>
+  <div class="nav-right">
+    <a href="04-thue-kenh.html" class="nav-btn">← Module 04</a>
+    <a href="06-trien-khai.html" class="nav-btn prim">Module 06 →</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="module-badge">📡 Module 05/07 · Hạ tầng cáp</div>
+    <h1>Hạ tầng cáp &amp; Hướng cáp</h1>
+    <p class="subtitle">SA không cần kéo cáp như kỹ thuật — nhưng cần hiểu cáp đi qua đâu, để biết tại sao phát sinh chi phí, tại sao cần khảo sát thêm và tại sao tiến độ đôi khi chậm hơn dự kiến.</p>
+    <div class="hero-meta">
+      <div class="meta-chip">🗂️ Nội dung: 2.2.4</div>
+      <div class="meta-chip">🖼️ 5 hình minh họa</div>
+      <div class="meta-chip">⏱️ ~15 phút</div>
+    </div>
+  </div>
+</section>
+
+<main class="page">
+
+  <!-- ===== INTRO ===== -->
+  <div class="block reveal">
+    <div class="intro-box">
+      <p>Khi xử lý task thuê kênh hoặc phối hợp khảo sát hạ tầng, SA không cần hiểu sâu cách kéo cáp như kỹ thuật/INF. Tuy nhiên, <strong>SA cần nắm được đường truyền đi qua những phân đoạn nào</strong>. Hiểu điều này giúp SA trả lời được: vì sao có chi phí phát sinh, vì sao cần khảo sát thêm, vì sao có case ONNET/OFFNET và vì sao tiến độ triển khai đôi khi phụ thuộc vào nhiều bên khác nhau.</p>
+    </div>
+  </div>
+
+  <!-- ===== PHÂN ĐOẠN CÁP ===== -->
+  <div class="block reveal">
+    <div class="block-label">2.2.4.1 · Phân đoạn hạ tầng</div>
+    <h2 class="block-title">3 phân đoạn cáp SA cần nắm</h2>
+    <p class="block-sub">Một tuyến dịch vụ từ khách hàng đi ra Internet/NetNam có thể hình dung thành 3 phân đoạn chính. Mỗi phân đoạn có bên chịu trách nhiệm và rủi ro khác nhau.</p>
+
+    <div class="seg-grid">
+      <div class="seg-card">
+        <div class="seg-card-top inside"></div>
+        <div class="seg-card-body">
+          <div class="seg-num inside">1</div>
+          <div class="seg-name">🏢 Cáp bên trong tòa nhà</div>
+          <p class="seg-desc">Đoạn cáp từ rack/tủ thiết bị của khách hàng đi xuống điểm kết nối của tòa nhà — thường là MDP, tầng kỹ thuật hoặc phòng kỹ thuật.</p>
+          <ul class="seg-points">
+            <li>Cần phối hợp Ban quản lý tòa nhà, khách hàng và INF</li>
+            <li>Nếu tòa nhà chưa có tuyến cáp phù hợp → phát sinh khảo sát và chi phí kéo cáp bên trong</li>
+            <li>Đây là đoạn thường bị bỏ sót trong dự toán ban đầu</li>
+          </ul>
+        </div>
+      </div>
+      <div class="seg-card">
+        <div class="seg-card-top outside"></div>
+        <div class="seg-card-body">
+          <div class="seg-num outside">2</div>
+          <div class="seg-name">🌐 Cáp bên ngoài tòa nhà</div>
+          <p class="seg-desc">Đoạn cáp từ tòa nhà/điểm bàn giao ra POP, trạm trung chuyển hoặc hạ tầng của NetNam/ISP. Có thể là cáp ngầm, cáp treo hoặc đi theo tuyến hạ tầng có sẵn.</p>
+          <ul class="seg-points">
+            <li>Nếu NetNam có cáp tại khu vực → ONNET, INF/BQL dự toán</li>
+            <li>Nếu NetNam không có cáp → SA/CR cần khảo sát thuê kênh từ ISP</li>
+            <li>Có thể phát sinh phí hòa mạng, phí kéo cáp hoặc phí hoa hồng hạ tầng</li>
+          </ul>
+        </div>
+      </div>
+      <div class="seg-card">
+        <div class="seg-card-top core"></div>
+        <div class="seg-card-body">
+          <div class="seg-num core">3</div>
+          <div class="seg-name">🖧 CORE NetNam → Internet</div>
+          <p class="seg-desc">Phần hạ tầng mạng lõi của NetNam kết nối ra Internet trong nước và quốc tế. Với Sales/SA, phần này thường đã có bảng giá theo băng thông.</p>
+          <ul class="seg-points">
+            <li>Thường không phát sinh thêm chi phí ngoài băng thông đã báo giá</li>
+            <li>Lưu ý: băng thông thuê kênh cần phù hợp với tổng nhu cầu trong nước + quốc tế</li>
+            <li>Sự cố tại CORE thường ít hơn nhưng ảnh hưởng rộng hơn</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-img-block reveal">
+      <div class="img-label">🖼️ Hình minh họa — Phân đoạn hạ tầng cáp (click để phóng to)</div>
+      <img src="vi-du-2-huong-cap/1- phan-doan-ha-tang-cap.png" alt="Phân đoạn hạ tầng cáp — 3 đoạn: bên trong tòa nhà, bên ngoài tòa nhà, CORE NetNam đi Internet">
+    </div>
+
+    <div class="takeaway-box reveal" style="margin-top:16px">
+      <div class="takeaway-box-label">📌 SA rút ra</div>
+      <ul>
+        <li>Khi Sales báo giá sơ bộ, có thể <strong>chưa bao gồm chi phí cáp bên trong tòa nhà</strong> — cần kiểm tra BOM</li>
+        <li>Nếu cần khảo sát chính xác, thời gian có thể kéo dài hơn vì phải kiểm tra cả bên trong và bên ngoài</li>
+        <li>NetNam có cáp → INF/BQL khảo sát và dự toán; NetNam không có cáp → SA/CR khảo sát thuê kênh ISP</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== ONNET QUA HƯỚNG CÁP ===== -->
+  <div class="block reveal">
+    <div class="block-label">2.2.4.2 · ONNET qua hướng cáp</div>
+    <h2 class="block-title">Cách hiểu ONNET theo hướng cáp</h2>
+    <p class="block-sub">ONNET là tình huống NetNam có khả năng chủ động hơn về hạ tầng để kết nối đến site khách hàng. Một tòa nhà có thể có nhiều hướng cáp về nhiều POP của NetNam.</p>
+
+    <div class="concept-card reveal">
+      <div class="concept-card-head">
+        <div class="concept-icon">🏗️</div>
+        <div>
+          <h3>ONNET — NetNam chủ động hạ tầng</h3>
+          <p>Cáp từ trong tòa nhà đi ra có thể kết nối về POP 1 hoặc POP 2 của NetNam theo các hướng khác nhau</p>
+        </div>
+      </div>
+      <div class="concept-card-body">
+        <p>Điểm kết nối tại chân tòa nhà/MDP là nơi cáp trong tòa nhà gặp tuyến cáp bên ngoài. Từ đây, tuyến cáp có thể đi theo một hoặc nhiều hướng về POP của NetNam — tạo ra cơ sở cho phương án dự phòng/backup tự nhiên.</p>
+        <p style="margin-top:0">Ví dụ dễ hiểu: cáp từ trong tòa nhà đi ra một hướng đến POP 1, có thể có thêm hướng khác đi đến POP 2. Khi có 2 hướng về 2 POP khác nhau, đây là thông tin tốt cho phương án backup.</p>
+      </div>
+    </div>
+
+    <div class="section-img-block reveal" style="margin-top:16px">
+      <div class="img-label">🖼️ Hình minh họa — Hướng cáp ONNET (click để phóng to)</div>
+      <img src="vi-du-2-huong-cap/2-huong-cap-onnet.png" alt="Hướng cáp ONNET — cáp từ tòa nhà đi về POP 1 và POP 2 của NetNam">
+    </div>
+
+    <div class="takeaway-box reveal" style="margin-top:16px">
+      <div class="takeaway-box-label">📌 SA cần chú ý</div>
+      <ul>
+        <li><strong>ONNET không có nghĩa là không phát sinh chi phí</strong> — vẫn có thể có chi phí cáp bên trong, vật tư, nhân công hoặc phối hợp BQL</li>
+        <li>Nếu có 2 hướng về 2 POP khác nhau → đây là thông tin tốt cho phương án backup/dự phòng</li>
+        <li>Cần ghi nhận điểm kết nối/MDP, hướng đi cáp và vị trí rack khách hàng nếu thông tin này ảnh hưởng đến triển khai hoặc nghiệm thu</li>
+      </ul>
+    </div>
+
+    <div class="sales-quote reveal" style="margin-top:16px">
+      <div class="sales-quote-label">💬 Sales talking point</div>
+      <blockquote>Vì site này <strong>ONNET</strong>, NetNam có thể chủ động hơn về tiến độ khảo sát và triển khai — <strong>ít phụ thuộc hơn vào ISP bên ngoài</strong>. Nếu cần, chúng ta có thể đánh giá thêm phương án backup link từ hướng POP thứ hai để tăng độ ổn định dịch vụ.
+      </blockquote>
+    </div>
+  </div>
+
+  <!-- ===== ONNET/OFFNET NGẦM/TREO/TUNNEL ===== -->
+  <div class="block reveal">
+    <div class="block-label">2.2.4.3 · ONNET/OFFNET theo hướng cáp</div>
+    <h2 class="block-title">Cáp ngầm, cáp treo và OFFNET qua tunnel</h2>
+    <p class="block-sub">Khi khảo sát bên ngoài tòa nhà, hướng cáp có thể đi theo nhiều hình thức khác nhau — mỗi hình thức có đặc điểm và rủi ro riêng.</p>
+
+    <div class="cable-grid reveal">
+      <div class="cable-card underground">
+        <div class="cable-card-icon">🕳️</div>
+        <div class="cable-card-name">Cáp ngầm</div>
+        <div class="cable-card-desc">Đi trong hầm cáp, bể cáp, manhole dọc vỉa hè/đường. Có thể liên quan đến giấy phép, tuyến đường và thời gian khảo sát dài hơn.</div>
+      </div>
+      <div class="cable-card aerial">
+        <div class="cable-card-icon">🔌</div>
+        <div class="cable-card-name">Cáp treo</div>
+        <div class="cable-card-desc">Đi trên trụ điện hoặc tuyến cáp treo dọc đường. Phụ thuộc vào tuyến trụ điện, đơn vị quản lý hạ tầng và điều kiện thi công.</div>
+      </div>
+      <div class="cable-card indoor">
+        <div class="cable-card-icon">🏢</div>
+        <div class="cable-card-name">Cáp trong tòa nhà</div>
+        <div class="cable-card-desc">Đi từ rack/tầng khách hàng xuống MDP hoặc điểm kết nối tại chân tòa nhà. Phụ thuộc vào điều kiện hạ tầng nội bộ và BQL tòa nhà.</div>
+      </div>
+    </div>
+
+    <div class="section-img-block reveal">
+      <div class="img-label">🖼️ Hình minh họa — Hướng cáp ONNET/OFFNET ngầm/treo (click để phóng to)</div>
+      <img src="vi-du-2-huong-cap/2-huong-cap-onnet-offnet-ngam-treo.png" alt="Hướng cáp ONNET OFFNET — cáp ngầm và cáp treo dọc đường, phân biệt ONNET và OFFNET">
+    </div>
+
+    <div class="note-box purple reveal" style="margin-top:16px">
+      <strong>SA rút ra:</strong> Nếu cáp đi ngầm → liên quan hầm cáp, manhole, giấy phép hoặc thời gian khảo sát dài hơn. Nếu cáp đi treo → phụ thuộc tuyến trụ điện và đơn vị quản lý. Nếu một hướng do NetNam chủ động và hướng khác phải thuê ISP → SA cần tách rõ đâu là phần NetNam xử lý, đâu là phần thuê kênh.
+    </div>
+
+    <!-- OFFNET qua tunnel -->
+    <div class="block-label" style="margin-top:32px">OFFNET kết nối về POP NetNam bằng cách nào?</div>
+    <h3 style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:12px">OFFNET qua tunnel</h3>
+
+    <div class="concept-card reveal">
+      <div class="concept-card-head">
+        <div class="concept-icon">🔗</div>
+        <div>
+          <h3>NetNam "mượn đường" của ISP qua tunnel</h3>
+          <p>Khi không có cáp vật lý trực tiếp, NetNam dùng tunnel để kéo kết nối logic về POP NetNam</p>
+        </div>
+      </div>
+      <div class="concept-card-body">
+        <p>Khi làm OFFNET, không phải lúc nào NetNam cũng có cáp vật lý đi trực tiếp từ site khách hàng về POP NetNam. Trong một số trường hợp, NetNam phải thuê hạ tầng của ISP/đối tác để đưa kết nối từ site khách hàng đến một điểm mạng của ISP, sau đó dùng cơ chế kết nối logic như <strong>tunnel</strong> để đưa lưu lượng về POP/hệ thống NetNam.</p>
+      </div>
+    </div>
+
+    <div class="tunnel-flow reveal" style="margin:20px 0">
+      <div class="tunnel-node">
+        <div class="tunnel-node-icon">🏢</div>
+        <div class="tunnel-node-label">Điểm đầu</div>
+        <div class="tunnel-node-name">Site khách hàng / MDP</div>
+      </div>
+      <div class="tunnel-arrow">→</div>
+      <div class="tunnel-node">
+        <div class="tunnel-node-icon">📍</div>
+        <div class="tunnel-node-label">POP NetNam</div>
+        <div class="tunnel-node-name">POP 01 (cáp ngầm ONNET)</div>
+      </div>
+      <div class="tunnel-arrow highlight">→</div>
+      <div class="tunnel-node">
+        <div class="tunnel-node-icon">📡</div>
+        <div class="tunnel-node-label">ISP OFFNET</div>
+        <div class="tunnel-node-name">POP 02 — đường thuê ISP</div>
+      </div>
+      <div class="tunnel-arrow tunnel-link">
+        <span>🔒 tunnel</span>
+        <span>→</span>
+      </div>
+      <div class="tunnel-node" style="border:2px solid var(--purple)">
+        <div class="tunnel-node-icon">🖧</div>
+        <div class="tunnel-node-label">NetNam</div>
+        <div class="tunnel-node-name">POP 03 NetNam (qua Internet)</div>
+      </div>
+    </div>
+
+    <div class="section-img-block reveal">
+      <div class="img-label">🖼️ Hình minh họa — OFFNET kết nối qua tunnel (click để phóng to)</div>
+      <img src="vi-du-2-huong-cap/2-cap-onnet-offnet-tunnel.png" alt="OFFNET qua tunnel — từ tòa nhà đến POP ISP OFFNET rồi về POP NetNam bằng tunnel qua Internet">
+    </div>
+
+    <div class="takeaway-box reveal" style="margin-top:16px">
+      <div class="takeaway-box-label">📌 SA cần chú ý với OFFNET qua tunnel</div>
+      <ul>
+        <li>Khi nghe "OFFNET", không nên chỉ hiểu là "NetNam không có cáp" — <strong>NetNam vẫn có cách đưa kết nối về hệ thống NetNam thông qua ISP/đối tác</strong></li>
+        <li>Cần làm rõ phần nào do ISP cung cấp hạ tầng, phần nào do NetNam cấu hình/vận hành</li>
+        <li>Cần xác định điểm bàn giao: ISP bàn giao ở đâu, NetNam nhận ở đâu, khách hàng nghiệm thu tại đâu</li>
+        <li>Nếu khách hàng hỏi vì sao có ISP khác tham gia → giải thích đơn giản: NetNam thuê một đoạn hạ tầng để hoàn tất kết nối tại khu vực NetNam chưa chủ động hạ tầng</li>
+        <li>Nếu phương án có tunnel → hỏi TSL/Techsales xem có cần đưa thông tin này vào SOW, task triển khai hoặc phần giải thích nội bộ không</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== SỰ CỐ THƯỜNG GẶP ===== -->
+  <div class="block reveal">
+    <div class="block-label">2.2.4.4 · Sự cố theo phân đoạn</div>
+    <h2 class="block-title">Các sự cố thường gặp trên từng phân đoạn</h2>
+    <p class="block-sub">Khi dịch vụ gặp sự cố, nguyên nhân có thể nằm ở nhiều phân đoạn khác nhau. SA không cần tự xử lý kỹ thuật, nhưng cần hiểu để phối hợp đúng bên và giải thích hợp lý với khách hàng.</p>
+
+    <div class="incident-grid">
+      <div class="incident-card reveal">
+        <div class="incident-card-head inside">
+          <div class="incident-card-icon">🏢</div>
+          <h4>Cáp bên trong tòa nhà</h4>
+        </div>
+        <div class="incident-card-body">
+          <ul>
+            <li>Động vật cắn cáp (chuột, mối…)</li>
+            <li>Cáp bị cắm nhầm hoặc đấu nhầm</li>
+            <li>Đầu tủ lão hóa, tiếp xúc kém</li>
+            <li>Hạ tầng cáp cũ, rỉ sét, giảm tín hiệu</li>
+            <li>Giàn nhảy/cáp tòa nhà gặp sự cố</li>
+          </ul>
+        </div>
+      </div>
+      <div class="incident-card reveal">
+        <div class="incident-card-head outside">
+          <div class="incident-card-icon">🌐</div>
+          <h4>Cáp bên ngoài tòa nhà</h4>
+        </div>
+        <div class="incident-card-body">
+          <ul>
+            <li>Sạt lở hố gây ảnh hưởng tuyến cáp ngầm</li>
+            <li>Thi công/đào đường làm đứt cáp</li>
+            <li>Cáp bị cắt nhầm hoặc mất cáp</li>
+            <li>Xe tải/sửa đường làm sập/cấn tuyến cáp treo</li>
+            <li>Hạ tầng viễn thông bị cháy nổ</li>
+          </ul>
+        </div>
+      </div>
+      <div class="incident-card reveal">
+        <div class="incident-card-head core">
+          <div class="incident-card-icon">🖧</div>
+          <h4>CORE NetNam / Internet</h4>
+        </div>
+        <div class="incident-card-body">
+          <ul>
+            <li>Thiết bị tại trạm NetNam có lỗi (ít gặp)</li>
+            <li>Hướng quốc tế/kết nối Internet cần tối ưu lại</li>
+            <li>Máy chủ dịch vụ bên ngoài (Zoom, cloud…) gặp sự cố</li>
+            <li>ISP đối tác/quốc tế tối ưu tuyến hoặc thay đổi hướng</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-img-block reveal">
+      <div class="img-label">🖼️ Hình minh họa — Các sự cố thường gặp theo phân đoạn (click để phóng to)</div>
+      <img src="vi-du-2-huong-cap/cac-su-co-thuong-gap.png" alt="Các sự cố thường gặp — phân loại theo 3 phân đoạn: bên trong tòa nhà, bên ngoài và CORE NetNam">
+    </div>
+
+    <div class="takeaway-box reveal" style="margin-top:16px">
+      <div class="takeaway-box-label">📌 SA rút ra</div>
+      <ul>
+        <li><strong>Không phải sự cố nào cũng nằm ở NetNam hoặc thiết bị khách hàng</strong> — cần xác định đúng phân đoạn</li>
+        <li>Xác định đúng phân đoạn → phối hợp đúng bên: khách hàng / BQL / INF / ISP / TSL / NOC</li>
+        <li>Khi khách hàng hỏi tiến độ xử lý, SA cần biết sự cố đang ở đoạn nào để <strong>giải thích hợp lý</strong>, tránh hứa hẹn sai thời gian</li>
+        <li>Với dịch vụ quan trọng: backup link hoặc hướng cáp dự phòng giúp giảm rủi ro gián đoạn — thông tin này có giá trị khi SA phối hợp với Sales tư vấn khách hàng</li>
+      </ul>
+    </div>
+
+    <div class="sales-quote reveal" style="margin-top:16px">
+      <div class="sales-quote-label">💬 Giải thích với khách hàng</div>
+      <blockquote>Dịch vụ Internet đi qua nhiều đoạn — từ thiết bị khách hàng, qua hạ tầng tòa nhà, ra tuyến cáp ngoài đường và đến hệ thống NetNam. <strong>Mỗi đoạn có bên quản lý khác nhau</strong>, vì vậy khi có sự cố, chúng tôi cần xác định đúng vị trí để điều phối xử lý nhanh nhất có thể.
+      </blockquote>
+    </div>
+  </div>
+
+  <!-- ===== SUMMARY CARD ===== -->
+  <div class="block reveal">
+    <div class="summary-card">
+      <h3>🗂️ Tổng kết Module 05 — Hạ tầng cáp &amp; Hướng cáp</h3>
+      <p class="summary-sub">4 điểm cốt lõi SA cần nhớ để làm việc hiệu quả hơn với thuê kênh và triển khai</p>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-item-icon">🔢</div>
+          <div class="summary-item-title">3 phân đoạn cáp</div>
+          <div class="summary-item-desc">Trong tòa nhà → Bên ngoài tòa nhà → CORE NetNam. Mỗi đoạn có bên chịu trách nhiệm và chi phí riêng.</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-icon">✅</div>
+          <div class="summary-item-title">ONNET = NetNam chủ động</div>
+          <div class="summary-item-desc">Có cáp, có thể đi 2 hướng về 2 POP — tốt cho backup. Nhưng vẫn phát sinh chi phí bên trong tòa nhà.</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-icon">🔗</div>
+          <div class="summary-item-title">OFFNET qua tunnel</div>
+          <div class="summary-item-desc">"Mượn đường" của ISP rồi kéo lưu lượng về POP NetNam qua tunnel — cần tách rõ phần ISP và phần NetNam.</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-icon">⚠️</div>
+          <div class="summary-item-title">Sự cố theo phân đoạn</div>
+          <div class="summary-item-desc">Xác định đúng phân đoạn → phối hợp đúng bên → giải thích hợp lý với khách hàng về tiến độ xử lý.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <a href="04-thue-kenh.html" class="bnav-btn">← Module 04: Thuê kênh</a>
+    <span class="bnav-center">Module 05 / 07</span>
+    <a href="06-trien-khai.html" class="bnav-btn next">Module 06: Triển khai →</a>
+  </nav>
+
+</main>
+
+<!-- LIGHTBOX OVERLAY — phải đứng trước <script> -->
+<div class="lightbox-overlay" id="lightboxOverlay">
+  <div class="lightbox-img-wrap">
+    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Đóng">✕</button>
+    <img src="" alt="" id="lbImg">
+    <div class="lightbox-caption" id="lbCaption"></div>
+  </div>
+</div>
+
+<script>
+// ===== SCROLL REVEAL =====
+const io = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ===== LIGHTBOX =====
+const lbOverlay = document.getElementById('lightboxOverlay');
+const lbImg     = document.getElementById('lbImg');
+const lbCaption = document.getElementById('lbCaption');
+
+function openLightbox(src, alt) {
+  lbImg.src = src;
+  lbCaption.textContent = alt || '';
+  lbOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  lbOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+  setTimeout(() => { lbImg.src = ''; }, 350);
+}
+
+document.querySelectorAll('.module-img-wrap img, .section-img-block img').forEach(img => {
+  img.addEventListener('click', () => openLightbox(img.src, img.alt));
+});
+if (lbOverlay) {
+  lbOverlay.addEventListener('click', e => { if (e.target === lbOverlay) closeLightbox(); });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>

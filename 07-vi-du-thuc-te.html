@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 07 · Ví dụ thực tế — SA Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#0078D4;--primary-dark:#005A9E;--primary-light:#50B0F0;
+  --secondary:#00BCF2;--accent:#FFB900;--success:#107C10;--danger:#D83B01;
+  --teal:#00897B;--teal-dark:#00695C;--teal-light:#4DB6AC;
+  --dark:#050F1E;--dark-2:#0D1F3C;--white:#fff;
+  --gray-1:#F5F8FC;--gray-2:#EEF2F7;--gray-3:#D1DCE8;
+  --text:#1A202C;--text-light:#4A5568;--text-muted:#718096;
+  --shadow-sm:0 2px 12px rgba(0,120,212,.07);
+  --shadow-md:0 8px 32px rgba(0,120,212,.13);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.15);
+  --radius:16px;--radius-sm:10px;
+  --tr:all .3s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--gray-1);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* ===== TOP NAV ===== */
+.top-nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(5,15,30,.92);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  padding:0 32px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.nav-left{display:flex;align-items:center;gap:12px}
+.nav-back{
+  display:flex;align-items:center;gap:8px;
+  color:rgba(255,255,255,.6);text-decoration:none;
+  font-size:14px;font-weight:500;padding:6px 12px;border-radius:8px;
+  transition:var(--tr);
+}
+.nav-back:hover{color:white;background:rgba(255,255,255,.08)}
+.nav-sep{color:rgba(255,255,255,.2)}
+.nav-title{color:rgba(255,255,255,.75);font-size:14px;font-weight:600}
+.nav-right{display:flex;gap:8px}
+.nav-btn{
+  display:flex;align-items:center;gap:6px;
+  color:rgba(255,255,255,.55);text-decoration:none;
+  font-size:13px;font-weight:500;padding:7px 14px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.1);transition:var(--tr);
+}
+.nav-btn:hover{color:white;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07)}
+.nav-btn.prim{background:var(--teal);border-color:var(--teal);color:white}
+.nav-btn.prim:hover{background:var(--teal-dark)}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;
+  background:linear-gradient(140deg,#050F1E 0%,#00201C 50%,#004D40 100%);
+  padding:100px 24px 72px;overflow:hidden;text-align:center;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,137,123,.07) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,137,123,.07) 1px,transparent 1px);
+  background-size:50px 50px;
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 600px 400px at 60% 40%,rgba(0,137,123,.25) 0%,transparent 70%),
+             radial-gradient(ellipse 400px 300px at 20% 65%,rgba(77,182,172,.12) 0%,transparent 60%);
+  pointer-events:none;
+}
+.hero-inner{position:relative;z-index:2;max-width:760px;margin:0 auto}
+.module-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,137,123,.2);border:1px solid rgba(77,182,172,.4);
+  border-radius:50px;padding:7px 18px;font-size:12px;font-weight:700;
+  letter-spacing:1px;color:#4DB6AC;margin-bottom:28px;text-transform:uppercase;
+  animation:fadeUp .6s ease both;
+}
+.hero h1{
+  font-size:clamp(28px,4.5vw,52px);font-weight:900;letter-spacing:-1.5px;
+  line-height:1.1;margin-bottom:20px;
+  background:linear-gradient(90deg,#fff 0%,#B2DFDB 60%,#4DB6AC 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:fadeUp .6s ease .1s both;
+}
+.hero .subtitle{
+  font-size:17px;color:rgba(255,255,255,.6);line-height:1.65;
+  margin-bottom:40px;animation:fadeUp .6s ease .2s both;
+}
+.hero-meta{
+  display:flex;align-items:center;justify-content:center;
+  gap:12px;flex-wrap:wrap;animation:fadeUp .6s ease .3s both;
+}
+.meta-chip{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:50px;padding:8px 18px;font-size:13px;
+  color:rgba(255,255,255,.7);font-weight:500;
+}
+
+/* ===== PAGE CONTAINER ===== */
+.page{max-width:1100px;margin:0 auto;padding:56px 24px 80px}
+.block{margin-bottom:52px}
+.block-label{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px}
+.block-title{font-size:22px;font-weight:800;color:var(--text);margin-bottom:8px;letter-spacing:-.5px}
+.block-sub{font-size:14px;color:var(--text-muted);margin-bottom:24px;line-height:1.6}
+
+/* ===== INTRO BOX ===== */
+.intro-box{
+  background:white;border-radius:var(--radius);padding:28px 32px;
+  box-shadow:var(--shadow-sm);border-left:5px solid var(--teal);
+}
+.intro-box p{font-size:15px;color:var(--text-light);line-height:1.75}
+.intro-box strong{color:var(--teal-dark)}
+
+/* ===== TAB SWITCHER ===== */
+.tab-bar{
+  display:flex;gap:4px;background:var(--gray-2);
+  border-radius:12px;padding:4px;margin-bottom:28px;
+}
+.tab-btn{
+  flex:1;padding:11px 16px;border:none;border-radius:9px;
+  font-size:14px;font-weight:600;cursor:pointer;
+  background:transparent;color:var(--text-muted);transition:var(--tr);
+}
+.tab-btn.active{background:white;color:var(--teal);box-shadow:var(--shadow-sm)}
+.tab-btn:hover:not(.active){color:var(--text)}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeUp .3s ease both}
+
+/* ===== CASE OVERVIEW ===== */
+.case-overview{
+  background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  overflow:hidden;margin-bottom:24px;
+}
+.case-overview-head{
+  padding:22px 28px;display:flex;align-items:center;gap:18px;
+}
+.case-overview-head.onnet{background:linear-gradient(135deg,rgba(16,124,16,.08),rgba(52,199,89,.04));border-bottom:2px solid rgba(16,124,16,.15)}
+.case-overview-head.offnet{background:linear-gradient(135deg,rgba(0,120,212,.08),rgba(0,188,242,.04));border-bottom:2px solid rgba(0,120,212,.15)}
+.case-overview-head.misp{background:linear-gradient(135deg,rgba(135,100,184,.08),rgba(195,166,232,.04));border-bottom:2px solid rgba(135,100,184,.15)}
+.case-badge{
+  padding:6px 14px;border-radius:50px;font-size:11px;font-weight:800;
+  letter-spacing:.7px;text-transform:uppercase;
+}
+.case-badge.onnet{background:rgba(16,124,16,.12);color:#0A5E0A}
+.case-badge.offnet{background:rgba(0,120,212,.12);color:var(--primary-dark)}
+.case-badge.misp{background:rgba(135,100,184,.12);color:#6B4FA0}
+.case-overview-head h3{font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px}
+.case-overview-head p{font-size:13px;color:var(--text-muted);line-height:1.5}
+.case-overview-body{padding:22px 28px}
+.case-overview-body p{font-size:14px;color:var(--text-light);line-height:1.7;margin-bottom:8px}
+.case-overview-body p:last-child{margin-bottom:0}
+
+/* ===== OBSERVE POINTS ===== */
+.observe-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
+.observe-item{
+  background:var(--gray-1);border-radius:10px;padding:12px 16px;
+  display:flex;align-items:flex-start;gap:10px;
+  font-size:13px;color:var(--text-light);line-height:1.55;
+}
+.observe-item::before{
+  content:'🔍';flex-shrink:0;margin-top:1px;font-size:14px;
+}
+
+/* ===== STEP IMAGES (numbered) ===== */
+.step-imgs{display:flex;flex-direction:column;gap:20px;margin:20px 0}
+.step-img-row{
+  background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  overflow:hidden;
+}
+.step-img-head{
+  padding:14px 20px;display:flex;align-items:center;gap:12px;
+  background:var(--gray-1);border-bottom:1px solid var(--gray-2);
+}
+.step-num{
+  width:30px;height:30px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;color:white;flex-shrink:0;
+}
+.step-num.green{background:var(--success)}
+.step-num.blue{background:var(--primary)}
+.step-num.purple{background:#8764B8}
+.step-num.teal{background:var(--teal)}
+.step-num.orange{background:#E67E22}
+.step-num.red{background:var(--danger)}
+.step-img-head h4{font-size:14px;font-weight:700;color:var(--text)}
+.step-img-head p{font-size:12px;color:var(--text-muted);margin-top:2px}
+.step-img-body{padding:16px 20px}
+.section-img-block{background:transparent;padding:0}
+.section-img-block img{
+  width:100%;border-radius:10px;display:block;cursor:zoom-in;
+  transition:opacity .2s;border:1px solid var(--gray-3);
+}
+.section-img-block img:hover{opacity:.88}
+.step-img-body .step-notes{
+  margin-top:12px;display:flex;flex-direction:column;gap:6px;
+}
+.step-img-body .step-note{
+  display:flex;align-items:flex-start;gap:8px;
+  font-size:13px;color:var(--text-light);line-height:1.5;
+}
+.step-img-body .step-note::before{content:'→';color:var(--teal);font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* ===== IMG 2-COL GRID ===== */
+.img-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.img-2col .step-img-row{margin:0}
+
+/* ===== FILE DOWNLOAD CARD ===== */
+.file-card{
+  display:flex;align-items:center;gap:16px;
+  background:white;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);
+  padding:16px 20px;border:1px solid var(--gray-3);
+  text-decoration:none;color:var(--text);transition:var(--tr);
+  margin-top:8px;
+}
+.file-card:hover{border-color:var(--teal);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.file-icon{
+  width:44px;height:44px;border-radius:10px;
+  background:rgba(16,124,16,.1);border:1px solid rgba(16,124,16,.2);
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
+}
+.file-meta{flex:1}
+.file-name{font-size:14px;font-weight:700;color:var(--text)}
+.file-desc{font-size:12px;color:var(--text-muted);margin-top:3px}
+.file-action{font-size:12px;font-weight:600;color:var(--teal)}
+
+/* ===== SA TAKEAWAY ===== */
+.takeaway-box{
+  background:rgba(0,137,123,.06);border:1px solid rgba(0,137,123,.18);
+  border-left:4px solid var(--teal);border-radius:10px;
+  padding:16px 20px;margin-top:16px;
+}
+.takeaway-box-label{
+  font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--teal-dark);margin-bottom:10px;display:flex;align-items:center;gap:6px;
+}
+.takeaway-box ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.takeaway-box ul li{
+  display:flex;align-items:flex-start;gap:9px;
+  font-size:13.5px;color:var(--text-light);line-height:1.6;
+}
+.takeaway-box ul li::before{content:'→';color:var(--teal);font-weight:700;flex-shrink:0;margin-top:2px}
+
+/* ===== NOTE BOX ===== */
+.note-box{
+  background:rgba(0,120,212,.06);border:1px solid rgba(0,120,212,.15);
+  border-radius:10px;padding:14px 18px;margin-top:8px;
+  font-size:13.5px;color:var(--text-light);line-height:1.6;
+}
+.note-box strong{color:var(--primary-dark)}
+.note-box.teal{background:rgba(0,137,123,.07);border-color:rgba(0,137,123,.2)}
+.note-box.teal strong{color:var(--teal-dark)}
+
+/* ===== CONNECTIVITY GRID ===== */
+.conn-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.conn-card{
+  background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;
+}
+.conn-card-head{
+  padding:16px 20px;border-bottom:1px solid var(--gray-2);
+  display:flex;align-items:center;gap:10px;
+}
+.conn-card-num{
+  width:28px;height:28px;border-radius:7px;
+  background:var(--primary);color:white;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;flex-shrink:0;
+}
+.conn-card-head h4{font-size:14px;font-weight:800;color:var(--text)}
+.conn-card-head p{font-size:12px;color:var(--text-muted);margin-top:2px}
+.conn-card-body{padding:14px 20px}
+.conn-card-body .section-img-block{margin:0 0 12px}
+.conn-card-body .sa-note{
+  font-size:12.5px;color:var(--text-light);line-height:1.55;
+  background:var(--gray-1);border-radius:8px;padding:10px 14px;
+}
+.conn-card-body .sa-note strong{color:var(--text)}
+
+/* ===== SALES QUOTE ===== */
+.sales-quote{
+  background:linear-gradient(135deg,rgba(255,185,0,.1),rgba(255,185,0,.05));
+  border:1px solid rgba(255,185,0,.3);border-left:4px solid var(--accent);
+  border-radius:10px;padding:18px 22px;margin-top:12px;
+}
+.sales-quote-label{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#8a6000;margin-bottom:8px}
+.sales-quote blockquote{font-size:14px;color:var(--text);line-height:1.7;font-style:italic}
+.sales-quote blockquote strong{font-style:normal;color:var(--primary-dark)}
+
+/* ===== SUMMARY CARD ===== */
+.summary-card{
+  background:linear-gradient(135deg,var(--dark) 0%,var(--dark-2) 100%);
+  border-radius:var(--radius);padding:40px;color:white;
+  border:1px solid rgba(255,255,255,.07);
+}
+.summary-card h3{font-size:20px;font-weight:800;margin-bottom:8px;letter-spacing:-.3px}
+.summary-sub{font-size:14px;color:rgba(255,255,255,.55);margin-bottom:28px;line-height:1.6}
+.finish-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.finish-item{
+  background:rgba(255,255,255,.06);border-radius:12px;
+  padding:20px;border:1px solid rgba(255,255,255,.08);
+}
+.finish-item-icon{font-size:28px;margin-bottom:10px}
+.finish-item-title{font-size:14px;font-weight:800;color:rgba(255,255,255,.9);margin-bottom:6px}
+.finish-item-desc{font-size:12.5px;color:rgba(255,255,255,.45);line-height:1.55}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:24px 0 0;border-top:1px solid var(--gray-3);
+  flex-wrap:wrap;gap:12px;margin-top:48px;
+}
+.bnav-btn{
+  display:flex;align-items:center;gap:10px;padding:12px 22px;
+  border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;
+  transition:var(--tr);text-decoration:none;
+  border:2px solid var(--gray-3);color:var(--text-light);background:white;
+}
+.bnav-btn:hover{border-color:var(--teal);color:var(--teal);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.bnav-btn.next{background:var(--teal);border-color:var(--teal);color:white}
+.bnav-btn.next:hover{background:var(--teal-dark);box-shadow:0 6px 20px rgba(0,137,123,.4)}
+.bnav-center{font-size:13px;color:var(--text-muted);font-weight:500}
+
+/* ===== LIGHTBOX ===== */
+.module-img-wrap img,.section-img-block img{cursor:zoom-in;transition:opacity .2s}
+.module-img-wrap img:hover,.section-img-block img:hover{opacity:.88}
+.lightbox-overlay{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(5,15,30,.92);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease;
+}
+.lightbox-overlay.open{opacity:1;visibility:visible}
+.lightbox-img-wrap{
+  position:relative;max-width:90vw;max-height:88vh;
+  transform:scale(.88);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.lightbox-overlay.open .lightbox-img-wrap{transform:scale(1)}
+.lightbox-img-wrap img{
+  display:block;max-width:90vw;max-height:82vh;
+  border-radius:12px;box-shadow:0 24px 80px rgba(0,0,0,.6);
+  object-fit:contain;background:#0D1F3C;padding:8px;cursor:default;
+}
+.lightbox-caption{text-align:center;margin-top:12px;font-size:13px;color:rgba(255,255,255,.55);font-style:italic}
+.lightbox-close{
+  position:absolute;top:-14px;right:-14px;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.15);border:none;cursor:pointer;
+  color:white;font-size:18px;display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.lightbox-close:hover{background:rgba(255,255,255,.28)}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .5s ease,transform .5s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .top-nav{padding:0 16px}
+  .nav-title{display:none}
+  .hero{padding:90px 16px 56px}
+  .page{padding:36px 16px 60px}
+  .tab-bar{flex-direction:column}
+  .observe-grid{grid-template-columns:1fr}
+  .img-2col{grid-template-columns:1fr}
+  .conn-grid{grid-template-columns:1fr}
+  .finish-grid{grid-template-columns:1fr}
+  .bottom-nav{flex-direction:column}
+  .bnav-btn{width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-left">
+    <a href="index.html" class="nav-back">← Trang chủ</a>
+    <span class="nav-sep">/</span>
+    <span class="nav-title">Module 07 · Ví dụ thực tế</span>
+  </div>
+  <div class="nav-right">
+    <a href="06-trien-khai.html" class="nav-btn">← Module 06</a>
+    <a href="index.html" class="nav-btn prim">🏠 Trang chủ</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="module-badge">🎓 Module 07/07 · Ví dụ thực tế</div>
+    <h1>Ví dụ thực tế — Đọc case như SA thực chiến</h1>
+    <p class="subtitle">Ba case study từ hồ sơ thực tế của NetNam: DIA ONNET, DIA OFFNET và MISP. Xem cách đọc task, đọc BOM, đọc phản hồi ISP và liên kết thông tin từ đầu đến cuối một quy trình.</p>
+    <div class="hero-meta">
+      <div class="meta-chip">🗂️ Nội dung: 3.1–3.4</div>
+      <div class="meta-chip">🖼️ 13+ hình minh họa</div>
+      <div class="meta-chip">📁 3 file Excel/SOW</div>
+      <div class="meta-chip">⏱️ ~20 phút</div>
+    </div>
+  </div>
+</section>
+
+<main class="page">
+
+  <!-- ===== INTRO ===== -->
+  <div class="block reveal">
+    <div class="intro-box">
+      <p>Các case dưới đây là ví dụ thực tế được lấy từ hồ sơ dự án của NetNam. Khi xem mỗi case, SA cần <strong>tập trung quan sát</strong> — không đọc để nhớ từng con số, mà đọc để hiểu quy trình: task đầu vào trông như thế nào, BOM thể hiện gì, phản hồi ISP đọc ra sao và các thông tin đó liên kết với nhau như thế nào.</p>
+    </div>
+  </div>
+
+  <!-- ===== 3 CASE STUDIES — TAB SWITCHER ===== -->
+  <div class="block reveal">
+    <div class="block-label">3.1 → 3.3 · Ba case study</div>
+    <h2 class="block-title">Đọc case thực tế theo từng loại dịch vụ</h2>
+    <p class="block-sub">Chọn case muốn xem. Mỗi case có đủ: context, hình minh họa thực tế và điểm SA cần rút ra.</p>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="tab-onnet">🟢 DIA ONNET</button>
+      <button class="tab-btn" data-tab="tab-offnet">🔵 DIA OFFNET</button>
+      <button class="tab-btn" data-tab="tab-misp">🟣 MISP</button>
+    </div>
+
+    <!-- ===== TAB 1: DIA ONNET ===== -->
+    <div class="tab-panel active" id="tab-onnet">
+      <div class="case-overview">
+        <div class="case-overview-head onnet">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+              <span class="case-badge onnet">DIA · ONNET</span>
+            </div>
+            <h3>Ví dụ 1 — DIA ONNET (Shopee Site Saigon Centre)</h3>
+            <p>Case DIA khi NetNam có khả năng chủ động hạ tầng/triển khai tại site khách hàng</p>
+          </div>
+        </div>
+        <div class="case-overview-body">
+          <p>Mục tiêu của ví dụ này là giúp SA đọc một case DIA khi NetNam có khả năng chủ động hạ tầng/triển khai tại site khách hàng. Khi xem case, SA cần tập trung vào các điểm: <strong>dịch vụ DIA, băng thông, IP tĩnh, backup, thông tin khảo sát, BOM Techsales gửi</strong> và phần BOM hạ tầng/INF nếu có.</p>
+        </div>
+      </div>
+
+      <p style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--text-muted);margin-bottom:14px">Nội dung cần quan sát:</p>
+      <div class="observe-grid">
+        <div class="observe-item">Dịch vụ cần khảo sát/triển khai là DIA — nhận diện đúng nhóm dịch vụ</div>
+        <div class="observe-item">Thông tin khách hàng, địa điểm, người liên hệ và AM phụ trách</div>
+        <div class="observe-item">Thông số dịch vụ: băng thông, IP tĩnh, có backup không?</div>
+        <div class="observe-item">BOM TSL gửi: đọc được cấu phần chi phí và thiết bị gồm những gì</div>
+        <div class="observe-item">BOM hạ tầng/INF: có hạng mục hạ tầng nào ảnh hưởng đến triển khai không?</div>
+      </div>
+
+      <div class="step-imgs">
+        <div class="step-img-row">
+          <div class="step-img-head">
+            <div class="step-num green">1</div>
+            <div>
+              <h4>Danh sách task khảo sát</h4>
+              <p>Nhìn tổng quan các task trong một đợt khảo sát — task nào đã có, task nào đang chờ</p>
+            </div>
+          </div>
+          <div class="step-img-body">
+            <div class="section-img-block">
+              <img src="vi-du-tinh-huong/dia-onnet/cac-task-khao-sat.png" alt="DIA ONNET — danh sách các task khảo sát">
+            </div>
+            <div class="step-notes">
+              <div class="step-note">Quan sát: task thuê kênh, task khảo sát hạ tầng và task triển khai thường tồn tại song song</div>
+              <div class="step-note">Trạng thái từng task cho biết giai đoạn nào đang xử lý, giai đoạn nào cần thúc đẩy</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-img-row">
+          <div class="step-img-head">
+            <div class="step-num green">2</div>
+            <div>
+              <h4>Chi tiết phiếu/ticket khảo sát DIA ONNET</h4>
+              <p>Ticket chứa đầy đủ thông tin để SA và kỹ thuật thực hiện khảo sát</p>
+            </div>
+          </div>
+          <div class="step-img-body">
+            <div class="section-img-block">
+              <img src="vi-du-tinh-huong/dia-onnet/dia-onnet.png" alt="DIA ONNET — chi tiết ticket khảo sát: thông tin khách hàng, địa điểm, dịch vụ, thông số kỹ thuật">
+            </div>
+            <div class="step-notes">
+              <div class="step-note">Đọc: tên khách hàng, địa chỉ, đầu mối liên hệ, AM phụ trách — đủ 4 thông tin này chưa?</div>
+              <div class="step-note">Đọc: loại dịch vụ, băng thông, IP public tĩnh, backup link — thông số đã rõ chưa?</div>
+              <div class="step-note">Đọc: site là ONNET — vậy INF/BQL có thể khảo sát hạ tầng mà không cần chờ ISP</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="img-2col">
+          <div class="step-img-row">
+            <div class="step-img-head">
+              <div class="step-num green">3</div>
+              <div>
+                <h4>BOM TSL gửi</h4>
+                <p>Cấu phần chi phí Techsales dự toán</p>
+              </div>
+            </div>
+            <div class="step-img-body">
+              <div class="section-img-block">
+                <img src="vi-du-tinh-huong/dia-onnet/bom-tsl-gui.png" alt="DIA ONNET — BOM Techsales gửi: thiết bị, vật tư, nhân công, chi phí hạ tầng">
+              </div>
+              <div class="step-notes">
+                <div class="step-note">Đọc: có đủ thiết bị, vật tư, nhân công, chi phí triển khai chưa?</div>
+                <div class="step-note">Nếu có backup, phần backup đã được tính vào BOM chưa?</div>
+              </div>
+            </div>
+          </div>
+          <div class="step-img-row">
+            <div class="step-img-head">
+              <div class="step-num green">4</div>
+              <div>
+                <h4>BOM hạ tầng / INF</h4>
+                <p>Chi phí và hạng mục hạ tầng phát sinh</p>
+              </div>
+            </div>
+            <div class="step-img-body">
+              <div class="section-img-block">
+                <img src="vi-du-tinh-huong/dia-onnet/bom-ha-tang-inf.png" alt="DIA ONNET — BOM hạ tầng INF: chi phí kéo cáp bên trong tòa nhà, vật tư hạ tầng">
+              </div>
+              <div class="step-notes">
+                <div class="step-note">BOM INF thể hiện chi phí kéo cáp/hạ tầng bên trong tòa nhà — phần này thường tách khỏi BOM TSL</div>
+                <div class="step-note">Kiểm tra: tổng BOM TSL + BOM INF đã khớp với dự toán kinh doanh chưa?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px">
+        <p style="font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">📁 File nguồn đính kèm</p>
+        <a class="file-card" href="vi-du-tinh-huong/dia-onnet/Shopee%20Site%20SaiGon%20Centre_BOM%20DIA.xlsx" download>
+          <div class="file-icon">📊</div>
+          <div class="file-meta">
+            <div class="file-name">Shopee Site SaiGon Centre_BOM DIA.xlsx</div>
+            <div class="file-desc">BOM DIA đầy đủ — mở file để xem cấu phần chi phí chi tiết</div>
+          </div>
+          <div class="file-action">Tải xuống →</div>
+        </a>
+      </div>
+
+      <div class="takeaway-box">
+        <div class="takeaway-box-label">📌 SA rút ra từ case DIA ONNET</div>
+        <ul>
+          <li>Không chỉ đọc tên dịch vụ — cần <strong>đối chiếu thông số DIA với BOM và thông tin khảo sát</strong></li>
+          <li>Nếu có backup, kiểm tra backup đã thể hiện trong BOM/phương án hay chưa</li>
+          <li>BOM hạ tầng/INF là phần riêng — nếu có thì cần xem có chi phí hoặc đầu việc hạ tầng nào ảnh hưởng đến hợp đồng, dự toán hoặc kế hoạch triển khai</li>
+          <li>ONNET không đồng nghĩa với "không phát sinh thêm" — cần kiểm tra phần cáp bên trong tòa nhà</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== TAB 2: DIA OFFNET ===== -->
+    <div class="tab-panel" id="tab-offnet">
+      <div class="case-overview">
+        <div class="case-overview-head offnet">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+              <span class="case-badge offnet">DIA · OFFNET</span>
+            </div>
+            <h3>Ví dụ 2 — DIA OFFNET (FRAMAS VN)</h3>
+            <p>Case DIA khi phải thuê kênh/khảo sát hạ tầng từ ISP hoặc đối tác</p>
+          </div>
+        </div>
+        <div class="case-overview-body">
+          <p>Đây là case phù hợp để luyện cách <strong>liên kết giữa phiếu khảo sát, BOM Techsales, task thuê kênh, phản hồi ISP và khảo sát tuyến cáp trong</strong>. OFFNET thường kéo theo nhiều đầu mối hơn ONNET: Sales, TSL, ISP, INF và khách hàng.</p>
+        </div>
+      </div>
+
+      <p style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--text-muted);margin-bottom:14px">Nội dung cần quan sát:</p>
+      <div class="observe-grid">
+        <div class="observe-item">Dịch vụ khách hàng cần là DIA/ILL nhưng site thuộc tình huống cần khảo sát thuê kênh</div>
+        <div class="observe-item">Task thuê kênh: loại kênh, địa chỉ, băng thông, IP tĩnh, thiết bị và hạ tầng AON/GPON</div>
+        <div class="observe-item">Phản hồi ISP: ISP nào có hạ tầng, ai không đáp ứng, cần khảo sát thêm không?</div>
+        <div class="observe-item">Có phát sinh kéo cáp/tuyến nội bộ không? Vị trí bàn giao ISP ở đâu?</div>
+        <div class="observe-item">BOM Techsales: đối chiếu với chi phí thuê kênh và hạ tầng phát sinh</div>
+      </div>
+
+      <div class="step-imgs">
+        <div class="step-img-row">
+          <div class="step-img-head">
+            <div class="step-num blue">1</div>
+            <div>
+              <h4>Danh sách các task khảo sát</h4>
+              <p>Nhìn tổng quan flow: từ ticket ban đầu → task thuê kênh → task khảo sát cáp trong → trả kết quả</p>
+            </div>
+          </div>
+          <div class="step-img-body">
+            <div class="section-img-block">
+              <img src="vi-du-tinh-huong/dia-offnet/cac-tak-khao-sat.png" alt="DIA OFFNET — danh sách các task khảo sát: thuê kênh và khảo sát tuyến cáp trong">
+            </div>
+            <div class="step-notes">
+              <div class="step-note">Với OFFNET, thường có thêm task thuê kênh và task khảo sát tuyến cáp trong — nhiều bước hơn ONNET</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="img-2col">
+          <div class="step-img-row">
+            <div class="step-img-head">
+              <div class="step-num blue">2</div>
+              <div>
+                <h4>Ticket/phiếu khảo sát ban đầu</h4>
+                <p>Thông tin đầu vào khi nhận case từ Sales</p>
+              </div>
+            </div>
+            <div class="step-img-body">
+              <div class="section-img-block">
+                <img src="vi-du-tinh-huong/dia-offnet/ticket-khao-sat.png" alt="DIA OFFNET — ticket khảo sát ban đầu: thông tin khách hàng, địa điểm, dịch vụ DIA">
+              </div>
+              <div class="step-notes">
+                <div class="step-note">Đọc kỹ: site OFFNET → phải đi thuê kênh, không tự kéo cáp được</div>
+              </div>
+            </div>
+          </div>
+          <div class="step-img-row">
+            <div class="step-img-head">
+              <div class="step-num blue">3</div>
+              <div>
+                <h4>BOM Techsales gửi</h4>
+                <p>Dự toán ban đầu của Techsales cho case OFFNET</p>
+              </div>
+            </div>
+            <div class="step-img-body">
+              <div class="section-img-block">
+                <img src="vi-du-tinh-huong/dia-offnet/bom-techsales-gui.png" alt="DIA OFFNET — BOM Techsales gửi: thiết bị, thuê kênh, chi phí phát sinh OFFNET">
+              </div>
+              <div class="step-notes">
+                <div class="step-note">Phần thuê kênh trong BOM: đối chiếu với báo giá ISP sau khi khảo sát</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="img-2col">
+          <div class="step-img-row">
+            <div class="step-img-head">
+              <div class="step-num blue">4</div>
+              <div>
+                <h4>Chi tiết task khảo sát thuê kênh</h4>
+                <p>Task TSL tạo cho SA đi hỏi ISP</p>
+              </div>
+            </div>
+            <div class="step-img-body">
+              <div class="section-img-block">
+                <img src="vi-du-tinh-huong/dia-offnet/chi-tiet-khao-sat-thue-kenh.png" alt="DIA OFFNET — chi tiết task khảo sát thuê kênh: loại kênh FTTx/ILL, địa chỉ, băng thông, IP tĩnh, AON/GPON">
+              </div>
+              <div class="step-notes">
+                <div class="step-note">Đọc task: loại kênh → băng thông tối thiểu → IP public tĩnh → thiết bị dự kiến → ISP ưu tiên</div>
+                <div class="step-note">Không bỏ qua phần "Lưu ý khác" — thường chứa tiêu chí kỹ thuật quan trọng cần gửi nguyên cho ISP</div>
+              </div>
+            </div>
+          </div>
+          <div class="step-img-row">
+            <div class="step-img-head">
+              <div class="step-num blue">5</div>
+              <div>
+                <h4>SA trả kết quả thuê kênh</h4>
+                <p>Tổng hợp phản hồi từ các ISP đã hỏi</p>
+              </div>
+            </div>
+            <div class="step-img-body">
+              <div class="section-img-block">
+                <img src="vi-du-tinh-huong/dia-offnet/chi-tiet-noi-dung-task-tra-ket-qua.png" alt="DIA OFFNET — SA trả kết quả thuê kênh: ISP nào đáp ứng, chi phí, điều kiện bàn giao, rủi ro">
+              </div>
+              <div class="step-notes">
+                <div class="step-note">Kết quả cần rõ: ISP nào có hạ tầng, chi phí bao nhiêu, điều kiện bàn giao ở đâu, rủi ro gì</div>
+                <div class="step-note">Phản hồi ISP phải được chuyển lại Sales/TSL để chọn phương án — không chỉ lưu trong task</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="img-2col">
+          <div class="step-img-row">
+            <div class="step-img-head">
+              <div class="step-num blue">6</div>
+              <div>
+                <h4>Chi tiết task khảo sát tuyến cáp trong</h4>
+                <p>Khi ISP chỉ bàn giao ngoài cổng/tập điểm — cần khảo sát thêm phần cáp bên trong</p>
+              </div>
+            </div>
+            <div class="step-img-body">
+              <div class="section-img-block">
+                <img src="vi-du-tinh-huong/dia-offnet/chi-tiet-khao-sat-tuyen-cap-trong.png" alt="DIA OFFNET — task khảo sát tuyến cáp trong: từ điểm bàn giao ISP vào rack khách hàng">
+              </div>
+              <div class="step-notes">
+                <div class="step-note">Vị trí bàn giao ISP rất quan trọng: ISP bàn giao ở cổng nhà máy → cần thêm task khảo sát kéo cáp vào</div>
+              </div>
+            </div>
+          </div>
+          <div class="step-img-row">
+            <div class="step-img-head">
+              <div class="step-num blue">7</div>
+              <div>
+                <h4>Kết quả khảo sát tuyến cáp trong</h4>
+                <p>INF/BQL báo lại chi phí và điều kiện kéo cáp từ tập điểm vào rack</p>
+              </div>
+            </div>
+            <div class="step-img-body">
+              <div class="section-img-block">
+                <img src="vi-du-tinh-huong/dia-offnet/chi-tiet-noi-dung-task-tra-kq-tuyen-cap-trong.png" alt="DIA OFFNET — kết quả khảo sát tuyến cáp trong: chi phí kéo cáp, thời gian, điều kiện thi công">
+              </div>
+              <div class="step-notes">
+                <div class="step-note">Chi phí kéo cáp trong này cần được đưa vào BOM/dự toán — nếu bỏ sót sẽ phát sinh sau khi ký hợp đồng</div>
+                <div class="step-note">Phân biệt: phí hòa mạng ISP ≠ phí kéo cáp bên trong ≠ phí thuê kênh hàng tháng</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px">
+        <p style="font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">📁 File nguồn đính kèm</p>
+        <a class="file-card" href="vi-du-tinh-huong/dia-offnet/BOM-FRAMAS%20VN.xlsx" download>
+          <div class="file-icon">📊</div>
+          <div class="file-meta">
+            <div class="file-name">BOM-FRAMAS VN.xlsx</div>
+            <div class="file-desc">BOM DIA OFFNET đầy đủ — xem cách tách chi phí thuê kênh, kéo cáp và triển khai</div>
+          </div>
+          <div class="file-action">Tải xuống →</div>
+        </a>
+      </div>
+
+      <div class="takeaway-box">
+        <div class="takeaway-box-label">📌 SA rút ra từ case DIA OFFNET</div>
+        <ul>
+          <li>OFFNET thường kéo theo nhiều đầu mối hơn ONNET: Sales, TSL, ISP, INF và khách hàng</li>
+          <li>Cần <strong>phân biệt rõ 3 loại chi phí</strong>: phí hòa mạng ISP, phí thuê kênh hàng tháng, phí kéo cáp/hạ tầng bên trong — đây là 3 khoản khác nhau</li>
+          <li>Vị trí bàn giao cáp rất quan trọng: quyết định có cần khảo sát thêm tuyến cáp từ tập điểm/cổng nhà máy đến rack khách hàng hay không</li>
+          <li>Phản hồi ISP phải được <strong>chuyển lại cho Sales/TSL để chọn phương án kinh doanh phù hợp</strong>, không chỉ lưu trong task</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== TAB 3: MISP ===== -->
+    <div class="tab-panel" id="tab-misp">
+      <div class="case-overview">
+        <div class="case-overview-head misp">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+              <span class="case-badge misp">MISP · Quản trị hạ tầng</span>
+            </div>
+            <h3>Ví dụ 3 — Dịch vụ MISP</h3>
+            <p>Case MISP: nhận diện thông tin còn thiếu trước khi chuyển sang hợp đồng/SOW hoặc triển khai</p>
+          </div>
+        </div>
+        <div class="case-overview-body">
+          <p>Với MISP, trọng tâm không chỉ là tên dịch vụ mà là <strong>phạm vi NetNam sẽ quản trị, hình thức hỗ trợ, SLA, báo cáo và trách nhiệm phối hợp của khách hàng</strong>. File SOW là nguồn quan trọng nhất — xác định phạm vi công việc, đầu ra dịch vụ và trách nhiệm giữa NetNam với khách hàng.</p>
+        </div>
+      </div>
+
+      <p style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--text-muted);margin-bottom:14px">Nội dung cần quan sát:</p>
+      <div class="observe-grid">
+        <div class="observe-item">Phiếu/ticket: thông tin khách hàng, địa điểm, đầu mối liên hệ — đủ chưa?</div>
+        <div class="observe-item">Danh sách task: theo dõi trạng thái xử lý và các bước đã/đang thực hiện</div>
+        <div class="observe-item">File SOW: phạm vi quản trị — hệ thống/thiết bị nào nằm trong phạm vi?</div>
+        <div class="observe-item">Hình thức hỗ trợ: từ xa, onsite, giờ hành chính, 24/7? SLA phản hồi/xử lý bao lâu?</div>
+      </div>
+
+      <div class="step-imgs">
+        <div class="img-2col">
+          <div class="step-img-row">
+            <div class="step-img-head">
+              <div class="step-num purple">1</div>
+              <div>
+                <h4>Danh sách task MISP</h4>
+                <p>Theo dõi trạng thái xử lý case MISP</p>
+              </div>
+            </div>
+            <div class="step-img-body">
+              <div class="section-img-block">
+                <img src="vi-du-tinh-huong/misp/danh-sach-task.png" alt="MISP — danh sách task: ticket khảo sát, đánh giá hiện trạng, soạn SOW, triển khai">
+              </div>
+              <div class="step-notes">
+                <div class="step-note">MISP thường có thêm bước đánh giá hiện trạng hệ thống trước khi soạn SOW</div>
+              </div>
+            </div>
+          </div>
+          <div class="step-img-row">
+            <div class="step-img-head">
+              <div class="step-num purple">2</div>
+              <div>
+                <h4>Ticket/phiếu khảo sát MISP</h4>
+                <p>Thông tin ban đầu về phạm vi và yêu cầu quản trị</p>
+              </div>
+            </div>
+            <div class="step-img-body">
+              <div class="section-img-block">
+                <img src="vi-du-tinh-huong/misp/ticket-khao-sat.png" alt="MISP — ticket khảo sát: thông tin khách hàng, hệ thống cần quản trị, yêu cầu SLA và hình thức hỗ trợ">
+              </div>
+              <div class="step-notes">
+                <div class="step-note">Đọc kỹ: hệ thống/thiết bị nào nằm trong phạm vi quản trị — router, switch, server, firewall, Wi-Fi?</div>
+                <div class="step-note">Hình thức hỗ trợ: từ xa, onsite, 24/7 hay giờ hành chính? SLA phản hồi/xử lý là bao lâu?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px">
+        <p style="font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">📁 File nguồn đính kèm</p>
+        <a class="file-card" href="vi-du-tinh-huong/misp/sow-misp.xlsx" download>
+          <div class="file-icon">📋</div>
+          <div class="file-meta">
+            <div class="file-name">sow-misp.xlsx</div>
+            <div class="file-desc">SOW MISP — xem phạm vi công việc, đầu ra dịch vụ, SLA và trách nhiệm phối hợp giữa NetNam và khách hàng</div>
+          </div>
+          <div class="file-action">Tải xuống →</div>
+        </a>
+      </div>
+
+      <div class="note-box teal" style="margin-top:16px">
+        <strong>Cách đọc SOW MISP:</strong> Khi mở file SOW, tìm và đọc 4 phần quan trọng nhất: (1) Phạm vi quản trị — hệ thống/thiết bị gì; (2) Hình thức hỗ trợ — từ xa/onsite, giờ nào; (3) SLA — thời gian phản hồi và xử lý; (4) Giới hạn phạm vi — điều gì <em>không</em> nằm trong SOW.
+      </div>
+
+      <div class="takeaway-box">
+        <div class="takeaway-box-label">📌 SA rút ra từ case MISP</div>
+        <ul>
+          <li>Không nên chuyển bước chỉ vì đã có tên dịch vụ MISP — <strong>cần làm rõ phạm vi quản trị cụ thể</strong></li>
+          <li>Cần xác định hệ thống/thiết bị nào nằm trong phạm vi: router, switch, server, firewall, Wi-Fi, email, người dùng cuối hay hạ tầng khác</li>
+          <li>Cần xác nhận hình thức hỗ trợ, SLA phản hồi/xử lý, báo cáo định kỳ và đầu mối phối hợp phía khách hàng</li>
+          <li>SOW phải thể hiện rõ: <strong>NetNam làm gì, khách hàng phối hợp gì, SLA/báo cáo ra sao và giới hạn phạm vi nào không bao gồm</strong></li>
+        </ul>
+      </div>
+
+      <div class="sales-quote">
+        <div class="sales-quote-label">💬 Câu hỏi SA cần đặt cho Sales trước khi soạn SOW</div>
+        <blockquote>Với case MISP, trước khi soạn SOW, SA nên hỏi Sales/TSL: <strong>"Phạm vi quản trị gồm những thiết bị/hệ thống nào cụ thể? Khách hàng có yêu cầu hỗ trợ 24/7 hay chỉ giờ hành chính? SLA phản hồi và xử lý là bao lâu? Có báo cáo định kỳ không?"</strong> Nếu chưa trả lời được 4 câu này, SOW chưa đủ điều kiện soạn.
+        </blockquote>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CONNECTIVITY DIAGRAMS ===== -->
+  <div class="block reveal">
+    <div class="block-label">3.4 · Minh họa dịch vụ Connectivity</div>
+    <h2 class="block-title">Nhìn nhanh các mô hình kết nối phổ biến</h2>
+    <p class="block-sub">SA không cần phân tích sâu sơ đồ mạng, nhưng cần nhận ra dịch vụ thuộc loại kết nối nào và các thông tin nào có thể ảnh hưởng đến chi phí, tiến độ và phạm vi bàn giao.</p>
+
+    <div class="conn-grid">
+      <div class="conn-card reveal">
+        <div class="conn-card-head">
+          <div class="conn-card-num">1</div>
+          <div>
+            <h4>Internet doanh nghiệp / DIA</h4>
+            <p>Nhiều upstream trong nước và quốc tế</p>
+          </div>
+        </div>
+        <div class="conn-card-body">
+          <div class="section-img-block" style="margin-bottom:12px">
+            <img src="vi-du-dich-vu/internet-da-upstream-trong-nuoc-quoc-te.png" alt="Internet đa upstream trong nước và quốc tế — mô hình DIA với nhiều hướng upstream">
+          </div>
+          <div class="sa-note">SA cần chú ý: <strong>băng thông, IP public tĩnh, SLA, địa điểm triển khai, backup link</strong> và thời hạn dịch vụ.</div>
+        </div>
+      </div>
+
+      <div class="conn-card reveal">
+        <div class="conn-card-head">
+          <div class="conn-card-num">2</div>
+          <div>
+            <h4>MPLS / Kênh truyền số liệu 2 điểm</h4>
+            <p>Kết nối riêng giữa 2 điểm khách hàng qua NetNam Core</p>
+          </div>
+        </div>
+        <div class="conn-card-body">
+          <div class="section-img-block" style="margin-bottom:12px">
+            <img src="vi-du-dich-vu/mpls-2-diem-kh-netnam-core.png" alt="MPLS 2 điểm khách hàng qua NetNam Core — kết nối điểm-điểm">
+          </div>
+          <div class="sa-note">SA cần chú ý: <strong>điểm đầu, điểm cuối, băng thông từng điểm, thiết bị bàn giao, vị trí bàn giao</strong> và có phát sinh thuê kênh/hạ tầng tại từng site không.</div>
+        </div>
+      </div>
+
+      <div class="conn-card reveal">
+        <div class="conn-card-head">
+          <div class="conn-card-num">3</div>
+          <div>
+            <h4>MPLS liên vùng Hà Nội – Hồ Chí Minh</h4>
+            <p>Kết nối nhiều vùng địa lý qua 2 CORE NetNam</p>
+          </div>
+        </div>
+        <div class="conn-card-body">
+          <div class="section-img-block" style="margin-bottom:12px">
+            <img src="vi-du-dich-vu/mpls-ha-noi-hcm-2-core-netnam.png" alt="MPLS Hà Nội Hồ Chí Minh qua 2 core NetNam — kết nối liên vùng">
+          </div>
+          <div class="sa-note">SA cần chú ý: nhiều đầu mối triển khai, có thể phát sinh thuê kênh hoặc phối hợp hạ tầng tại từng địa điểm. Theo dõi kỹ <strong>địa chỉ site, tiến độ khảo sát, phản hồi ISP/đối tác và điều kiện nghiệm thu từng đầu</strong>.</div>
+        </div>
+      </div>
+
+      <div class="conn-card reveal">
+        <div class="conn-card-head">
+          <div class="conn-card-num">4</div>
+          <div>
+            <h4>Cloud Connect HCM → Singapore</h4>
+            <p>Kết nối từ Việt Nam lên cloud/DC quốc tế qua NetNam Core</p>
+          </div>
+        </div>
+        <div class="conn-card-body">
+          <div class="section-img-block" style="margin-bottom:12px">
+            <img src="vi-du-dich-vu/cloud-connect-hcm-singapore-netnam-core.png" alt="Cloud Connect từ HCM đi Singapore qua NetNam Core — kết nối quốc tế">
+          </div>
+          <div class="sa-note">SA cần chú ý: <strong>điểm kết nối tại Việt Nam, điểm/cloud cần kết nối, băng thông, thời hạn dịch vụ</strong> và các thông tin kỹ thuật cần xác nhận với Techsales trước khi soạn hợp đồng.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SUMMARY CARD ===== -->
+  <div class="block reveal">
+    <div class="summary-card">
+      <h3>🎓 Hoàn thành chương trình đào tạo SA!</h3>
+      <p class="summary-sub">Bạn đã đi qua đủ 7 module — từ hiểu NetNam, nhận diện dịch vụ, đọc hợp đồng/BOM, xử lý thuê kênh, hiểu hạ tầng cáp, phối hợp triển khai đến đọc case thực tế</p>
+      <div class="finish-grid">
+        <div class="finish-item">
+          <div class="finish-item-icon">📘</div>
+          <div class="finish-item-title">Hiểu nền tảng</div>
+          <div class="finish-item-desc">Module 01–02: NetNam làm gì, 5 nhóm dịch vụ, framework nhận diện và 6 case đời thường</div>
+        </div>
+        <div class="finish-item">
+          <div class="finish-item-icon">📄</div>
+          <div class="finish-item-title">Hồ sơ & hợp đồng</div>
+          <div class="finish-item-desc">Module 03: đọc BOM 7 cấu phần, soạn hợp đồng DIA/MISP/SOW, nhận biết 6 lỗi thường gặp</div>
+        </div>
+        <div class="finish-item">
+          <div class="finish-item-icon">📡</div>
+          <div class="finish-item-title">Thuê kênh & hạ tầng</div>
+          <div class="finish-item-desc">Module 04–05: đọc task thuê kênh, GPON/AON, vị trí bàn giao, 3 phân đoạn cáp, ONNET/OFFNET/tunnel</div>
+        </div>
+        <div class="finish-item">
+          <div class="finish-item-icon">🚀</div>
+          <div class="finish-item-title">Triển khai</div>
+          <div class="finish-item-desc">Module 06: 8 thuật ngữ triển khai, 7 nhóm checklist, nguyên tắc điều phối thông tin đúng người đúng lúc</div>
+        </div>
+        <div class="finish-item">
+          <div class="finish-item-icon">🎯</div>
+          <div class="finish-item-title">Case thực tế</div>
+          <div class="finish-item-desc">Module 07: DIA ONNET, DIA OFFNET, MISP — đọc task thực, đọc BOM thực, đọc phản hồi ISP thực</div>
+        </div>
+        <div class="finish-item">
+          <div class="finish-item-icon">💡</div>
+          <div class="finish-item-title">Tiếp theo</div>
+          <div class="finish-item-desc">Áp dụng checklist 7 nhóm vào task thực tế. Mỗi lần gặp case mới, thử liên kết hồ sơ theo flow: Ticket → BOM → Thuê kênh → Triển khai → Nghiệm thu</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <a href="06-trien-khai.html" class="bnav-btn">← Module 06: Triển khai</a>
+    <span class="bnav-center">Module 07 / 07 · Kết thúc</span>
+    <a href="index.html" class="bnav-btn next">🏠 Về trang chủ</a>
+  </nav>
+
+</main>
+
+<!-- LIGHTBOX OVERLAY — phải đứng trước <script> -->
+<div class="lightbox-overlay" id="lightboxOverlay">
+  <div class="lightbox-img-wrap">
+    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Đóng">✕</button>
+    <img src="" alt="" id="lbImg">
+    <div class="lightbox-caption" id="lbCaption"></div>
+  </div>
+</div>
+
+<script>
+// ===== SCROLL REVEAL =====
+const io = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ===== TAB SWITCHER =====
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(target).classList.add('active');
+  });
+});
+
+// ===== LIGHTBOX =====
+const lbOverlay = document.getElementById('lightboxOverlay');
+const lbImg     = document.getElementById('lbImg');
+const lbCaption = document.getElementById('lbCaption');
+
+function openLightbox(src, alt) {
+  lbImg.src = src;
+  lbCaption.textContent = alt || '';
+  lbOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  lbOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+  setTimeout(() => { lbImg.src = ''; }, 350);
+}
+
+document.querySelectorAll('.module-img-wrap img, .section-img-block img').forEach(img => {
+  img.addEventListener('click', () => openLightbox(img.src, img.alt));
+});
+if (lbOverlay) {
+  lbOverlay.addEventListener('click', e => { if (e.target === lbOverlay) closeLightbox(); });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>

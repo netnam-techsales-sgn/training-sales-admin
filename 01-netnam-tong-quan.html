@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hiểu về NetNam & Dịch vụ | Module 01</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --primary: #0078D4;
+      --primary-dark: #005A9E;
+      --primary-light: #50B0F0;
+      --secondary: #00BCF2;
+      --accent: #FFB900;
+      --success: #107C10;
+      --danger: #D83B01;
+      --dark: #050F1E;
+      --dark-2: #0D1F3C;
+      --white: #fff;
+      --gray-1: #F5F8FC;
+      --gray-2: #EEF2F7;
+      --gray-3: #D1DCE8;
+      --text: #1A202C;
+      --text-light: #4A5568;
+      --text-muted: #718096;
+      --shadow-sm: 0 2px 12px rgba(0,120,212,.07);
+      --shadow-md: 0 8px 32px rgba(0,120,212,.13);
+      --shadow-lg: 0 20px 60px rgba(0,0,0,.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --tr: all .3s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ===== RESET ===== */
+    *,*::before,*::after { margin:0; padding:0; box-sizing:border-box }
+    html { scroll-behavior:smooth }
+    body {
+      font-family:'Inter',sans-serif;
+      background:var(--gray-1);
+      color:var(--text);
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ===== TOP NAV ===== */
+    .top-nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      background:rgba(5,15,30,.92);
+      backdrop-filter:blur(20px);
+      border-bottom:1px solid rgba(255,255,255,.07);
+      padding:0 32px; height:60px;
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+    }
+    .nav-left { display:flex; align-items:center; gap:12px }
+    .nav-back {
+      display:flex; align-items:center; gap:8px;
+      color:rgba(255,255,255,.6); text-decoration:none;
+      font-size:14px; font-weight:500; padding:6px 12px; border-radius:8px;
+      transition:var(--tr);
+    }
+    .nav-back:hover { color:white; background:rgba(255,255,255,.08) }
+    .nav-sep { color:rgba(255,255,255,.2) }
+    .nav-title { color:rgba(255,255,255,.75); font-size:14px; font-weight:600 }
+    .nav-right { display:flex; gap:8px }
+    .nav-btn {
+      display:flex; align-items:center; gap:6px;
+      color:rgba(255,255,255,.55); text-decoration:none;
+      font-size:13px; font-weight:500; padding:7px 14px; border-radius:8px;
+      border:1px solid rgba(255,255,255,.1); transition:var(--tr);
+    }
+    .nav-btn:hover { color:white; border-color:rgba(255,255,255,.25); background:rgba(255,255,255,.07) }
+    .nav-btn.prim { background:var(--primary); border-color:var(--primary); color:white }
+    .nav-btn.prim:hover { background:var(--primary-dark) }
+
+    /* ===== HERO ===== */
+    .hero {
+      position:relative;
+      background:linear-gradient(140deg,#050F1E 0%,#0D1F3C 50%,#0A3070 100%);
+      padding:100px 24px 72px; overflow:hidden; text-align:center;
+    }
+    .hero::before {
+      content:''; position:absolute; inset:0;
+      background-image:
+        linear-gradient(rgba(0,120,212,.05) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(0,120,212,.05) 1px,transparent 1px);
+      background-size:50px 50px;
+    }
+    .hero::after {
+      content:''; position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse 600px 400px at 60% 40%,rgba(0,120,212,.22) 0%,transparent 70%),
+        radial-gradient(ellipse 400px 300px at 20% 65%,rgba(0,188,242,.13) 0%,transparent 60%);
+      pointer-events:none;
+    }
+    .hero-inner { position:relative; z-index:2; max-width:760px; margin:0 auto }
+    .module-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(0,120,212,.2); border:1px solid rgba(0,188,242,.4);
+      border-radius:50px; padding:7px 18px;
+      font-size:12px; font-weight:700; letter-spacing:1px;
+      color:#7DD3FC; margin-bottom:28px; text-transform:uppercase;
+      animation:fadeUp .6s ease both;
+    }
+    .hero h1 {
+      font-size:clamp(28px,4.5vw,52px); font-weight:900; letter-spacing:-1.5px;
+      line-height:1.1; margin-bottom:20px;
+      background:linear-gradient(90deg,#fff 0%,#A8D4F5 60%,#00BCF2 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      animation:fadeUp .6s ease .1s both;
+    }
+    .hero .subtitle {
+      font-size:17px; color:rgba(255,255,255,.6); line-height:1.65;
+      margin-bottom:40px; animation:fadeUp .6s ease .2s both;
+    }
+    .hero-meta {
+      display:flex; align-items:center; justify-content:center;
+      gap:12px; flex-wrap:wrap; animation:fadeUp .6s ease .3s both;
+    }
+    .meta-chip {
+      display:flex; align-items:center; gap:7px;
+      background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+      border-radius:50px; padding:8px 18px;
+      font-size:13px; color:rgba(255,255,255,.7); font-weight:500;
+    }
+
+    /* ===== PAGE ===== */
+    .page { max-width:1100px; margin:0 auto; padding:56px 24px 80px }
+    .block { margin-bottom:52px }
+    .block-label {
+      font-size:11px; font-weight:800; letter-spacing:1.2px;
+      text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;
+    }
+    .block-title { font-size:22px; font-weight:800; color:var(--text); margin-bottom:8px; letter-spacing:-.5px }
+    .block-sub { font-size:14px; color:var(--text-muted); margin-bottom:24px; line-height:1.6 }
+
+    /* ===== INTRO BOX ===== */
+    .intro-box {
+      background:white; border-radius:var(--radius); padding:28px 32px;
+      box-shadow:var(--shadow-sm); border-left:5px solid var(--primary);
+    }
+    .intro-box p { font-size:15px; color:var(--text-light); line-height:1.8 }
+    .intro-box strong { color:var(--primary-dark) }
+
+    /* ===== NETNAM INFO CARD ===== */
+    .netnam-card {
+      background:white; border-radius:var(--radius); box-shadow:var(--shadow-sm);
+      overflow:hidden; border:1px solid var(--gray-3);
+    }
+    .netnam-card-header {
+      background:linear-gradient(135deg,var(--dark) 0%,var(--dark-2) 100%);
+      padding:28px 32px; color:white;
+      display:flex; align-items:center; gap:20px;
+    }
+    .netnam-logo-circle {
+      width:72px; height:72px; border-radius:18px; flex-shrink:0;
+      background:rgba(0,120,212,.3); border:2px solid rgba(0,188,242,.4);
+      display:flex; align-items:center; justify-content:center;
+      font-size:32px;
+    }
+    .netnam-card-header h3 { font-size:22px; font-weight:800; margin-bottom:6px }
+    .netnam-card-header p { font-size:14px; color:rgba(255,255,255,.6); line-height:1.55 }
+    .netnam-pillars {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:0;
+      border-top:1px solid var(--gray-2);
+    }
+    .netnam-pillar {
+      padding:22px 24px; border-right:1px solid var(--gray-2);
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .netnam-pillar:last-child { border-right:none }
+    .pillar-icon { font-size:28px }
+    .pillar-title { font-size:13px; font-weight:800; color:var(--text); letter-spacing:-.2px }
+    .pillar-text { font-size:13px; color:var(--text-light); line-height:1.6 }
+
+    /* ===== HIGHLIGHT STAT ROW ===== */
+    .stat-row {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
+      margin-bottom:24px;
+    }
+    .stat-card {
+      background:white; border-radius:var(--radius-sm); padding:20px;
+      box-shadow:var(--shadow-sm); text-align:center;
+      border-top:4px solid var(--primary);
+    }
+    .stat-value { font-size:28px; font-weight:900; color:var(--primary); letter-spacing:-1px }
+    .stat-label { font-size:12px; color:var(--text-muted); font-weight:500; margin-top:4px; line-height:1.4 }
+
+    /* ===== CATEGORY TILES ===== */
+    .cat-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:16px; align-items:start;
+    }
+    .cat-tile {
+      background:white; border-radius:var(--radius); overflow:hidden;
+      box-shadow:var(--shadow-sm); cursor:pointer;
+      transition:box-shadow .3s,border-color .3s,transform .2s;
+      border:2px solid transparent; position:relative;
+    }
+    .cat-tile::before {
+      content:''; position:absolute; top:0; left:0; right:0;
+      height:5px; transition:var(--tr);
+    }
+    .ct1::before { background:#0078D4 }
+    .ct2::before { background:#107C10 }
+    .ct3::before { background:#D83B01 }
+    .ct4::before { background:#FFB900 }
+    .ct5::before { background:#8764B8 }
+
+    .cat-tile:not(.active):hover { transform:translateY(-4px); box-shadow:var(--shadow-md) }
+    .cat-tile.active { box-shadow:var(--shadow-md); grid-column:1/-1; cursor:default }
+    .cat-tile.active .cat-header { display:flex; align-items:center; gap:16px; padding:18px 24px }
+    .cat-tile.active .cat-icon { font-size:28px; margin-bottom:0; flex-shrink:0 }
+
+    .cat-header { padding:22px 20px 14px }
+    .cat-icon { font-size:36px; margin-bottom:10px }
+    .cat-num { font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px; display:inline-block }
+    .cat-name { font-size:16px; font-weight:800; color:var(--text); margin-bottom:6px; line-height:1.3 }
+    .cat-brief { font-size:13px; color:var(--text-muted); line-height:1.5 }
+    .cat-expand-hint { padding:0 20px 16px; font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:4px; font-weight:500 }
+    .cat-tile.active .cat-expand-hint { color:var(--primary) }
+
+    .cat-detail {
+      max-height:0; overflow:hidden;
+      transition:max-height .55s cubic-bezier(.4,0,.2,1),opacity .35s ease;
+      opacity:0; border-top:0px solid transparent;
+    }
+    .cat-tile.active .cat-detail { max-height:1400px; opacity:1; border-top:1px solid var(--gray-2) }
+
+    .cat-detail-inner { padding:24px 24px 28px }
+    .cat-service-list { margin-bottom:20px }
+    .cat-service-list h5 {
+      font-size:12px; font-weight:800; letter-spacing:.8px; text-transform:uppercase;
+      color:var(--text-muted); margin-bottom:12px;
+    }
+    .service-tags { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px }
+    .service-tag {
+      display:flex; align-items:center; gap:6px;
+      background:var(--gray-1); border:1px solid var(--gray-3);
+      border-radius:8px; padding:6px 12px;
+      font-size:13px; color:var(--text); font-weight:500;
+    }
+    .service-tag .dot {
+      width:7px; height:7px; border-radius:50%; flex-shrink:0;
+    }
+
+    .sa-checklist { background:var(--gray-1); border-radius:10px; padding:16px 18px; margin-bottom:16px }
+    .sa-checklist h5 {
+      font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase;
+      color:var(--text-muted); margin-bottom:12px;
+    }
+    .sa-checklist ul { list-style:none; display:flex; flex-direction:column; gap:8px }
+    .sa-checklist li {
+      display:flex; align-items:flex-start; gap:8px;
+      font-size:13.5px; color:var(--text-light); line-height:1.55;
+    }
+    .sa-checklist li::before { content:'✓'; color:var(--primary); font-weight:800; flex-shrink:0; margin-top:1px }
+
+    .cat-sales-note {
+      padding:14px 18px;
+      background:rgba(255,185,0,.06);
+      border:1px solid rgba(255,185,0,.2);
+      border-radius:10px;
+      font-size:13px; color:var(--text); line-height:1.65;
+    }
+    .cat-sales-note strong { color:#8a6000 }
+
+    /* ===== SALES QUOTE ===== */
+    .sales-quote {
+      background:linear-gradient(135deg,rgba(255,185,0,.1),rgba(255,185,0,.05));
+      border:1px solid rgba(255,185,0,.3); border-left:4px solid var(--accent);
+      border-radius:10px; padding:18px 22px; margin-top:8px;
+    }
+    .sales-quote-label {
+      font-size:11px; font-weight:800; letter-spacing:.8px;
+      text-transform:uppercase; color:#8a6000; margin-bottom:8px;
+    }
+    .sales-quote blockquote {
+      font-size:14px; color:var(--text); line-height:1.7; font-style:italic;
+    }
+    .sales-quote blockquote strong { font-style:normal; color:var(--primary-dark) }
+
+    /* ===== NOTE BOX ===== */
+    .note-box {
+      background:rgba(0,120,212,.06); border:1px solid rgba(0,120,212,.15);
+      border-radius:10px; padding:14px 18px; margin-top:8px;
+      font-size:13.5px; color:var(--text-light); line-height:1.65;
+    }
+    .note-box strong { color:var(--primary-dark) }
+    .note-box.warning { background:rgba(255,185,0,.07); border-color:rgba(255,185,0,.25) }
+    .note-box.warning strong { color:#8a6000 }
+
+    /* ===== CONNECTIVITY DIAGRAMS ===== */
+    .conn-grid {
+      display:grid; grid-template-columns:repeat(2,1fr); gap:20px;
+    }
+    .conn-card {
+      background:white; border-radius:var(--radius); box-shadow:var(--shadow-sm);
+      overflow:hidden; border:1px solid var(--gray-3);
+      transition:var(--tr);
+    }
+    .conn-card:hover { box-shadow:var(--shadow-md); transform:translateY(-3px) }
+    .conn-card-label {
+      padding:14px 18px 12px;
+      border-bottom:1px solid var(--gray-2);
+      display:flex; align-items:center; gap:10px;
+    }
+    .conn-badge {
+      font-size:10px; font-weight:800; letter-spacing:.7px; text-transform:uppercase;
+      padding:3px 9px; border-radius:5px;
+    }
+    .conn-card-title { font-size:14px; font-weight:700; color:var(--text) }
+    .conn-card-desc { font-size:12.5px; color:var(--text-muted); margin-top:2px; line-height:1.4 }
+    .section-img-block {
+      padding:16px 18px 12px;
+    }
+    .section-img-block img {
+      width:100%; border-radius:8px; display:block;
+      border:1px solid var(--gray-2);
+      cursor:zoom-in; transition:opacity .2s;
+    }
+    .section-img-block img:hover { opacity:.88 }
+    .img-caption {
+      font-size:11.5px; color:var(--text-muted); text-align:center;
+      margin-top:8px; font-style:italic;
+    }
+    .conn-sa-note {
+      padding:12px 18px 14px;
+      font-size:12.5px; color:var(--text-light); line-height:1.55;
+    }
+    .conn-sa-note strong { color:var(--primary-dark) }
+
+    /* ===== SUMMARY CARD ===== */
+    .summary-card {
+      background:linear-gradient(135deg,var(--dark) 0%,var(--dark-2) 100%);
+      border-radius:var(--radius); padding:40px; color:white;
+      border:1px solid rgba(255,255,255,.07);
+    }
+    .summary-card h3 { font-size:20px; font-weight:800; margin-bottom:8px; letter-spacing:-.3px }
+    .summary-sub { font-size:14px; color:rgba(255,255,255,.55); margin-bottom:28px; line-height:1.6 }
+    .summary-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px }
+    .summary-item {
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08);
+      border-radius:12px; padding:20px;
+    }
+    .summary-item-icon { font-size:26px; margin-bottom:10px }
+    .summary-item-title { font-size:14px; font-weight:800; color:white; margin-bottom:6px }
+    .summary-item-text { font-size:13px; color:rgba(255,255,255,.5); line-height:1.6 }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:24px 0 0; border-top:1px solid var(--gray-3);
+      flex-wrap:wrap; gap:12px; margin-top:48px;
+    }
+    .bnav-btn {
+      display:flex; align-items:center; gap:10px; padding:12px 22px;
+      border-radius:10px; font-size:14px; font-weight:600; cursor:pointer;
+      transition:var(--tr); text-decoration:none;
+      border:2px solid var(--gray-3); color:var(--text-light); background:white;
+    }
+    .bnav-btn:hover { border-color:var(--primary); color:var(--primary); transform:translateY(-2px); box-shadow:var(--shadow-sm) }
+    .bnav-btn.next { background:var(--primary); border-color:var(--primary); color:white }
+    .bnav-btn.next:hover { background:var(--primary-dark); box-shadow:0 6px 20px rgba(0,120,212,.4) }
+    .bnav-center { font-size:13px; color:var(--text-muted); font-weight:500 }
+
+    /* ===== LIGHTBOX ===== */
+    .lightbox-overlay {
+      position:fixed; inset:0; z-index:999;
+      background:rgba(5,15,30,.92); backdrop-filter:blur(8px);
+      display:flex; align-items:center; justify-content:center; padding:24px;
+      opacity:0; visibility:hidden;
+      transition:opacity .3s ease, visibility .3s ease;
+    }
+    .lightbox-overlay.open { opacity:1; visibility:visible }
+    .lightbox-img-wrap {
+      position:relative; max-width:90vw; max-height:88vh;
+      transform:scale(.88);
+      transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+    }
+    .lightbox-overlay.open .lightbox-img-wrap { transform:scale(1) }
+    .lightbox-img-wrap img {
+      display:block; max-width:90vw; max-height:82vh;
+      border-radius:12px; box-shadow:0 24px 80px rgba(0,0,0,.6);
+      object-fit:contain; background:#0D1F3C; padding:8px;
+      cursor:default;
+    }
+    .lightbox-caption {
+      text-align:center; margin-top:12px;
+      font-size:13px; color:rgba(255,255,255,.55); font-style:italic;
+    }
+    .lightbox-close {
+      position:absolute; top:-14px; right:-14px;
+      width:36px; height:36px; border-radius:50%;
+      background:rgba(255,255,255,.15); border:none; cursor:pointer;
+      color:white; font-size:18px; display:flex; align-items:center; justify-content:center;
+      transition:background .2s;
+    }
+    .lightbox-close:hover { background:rgba(255,255,255,.28) }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(18px) }
+      to   { opacity:1; transform:translateY(0) }
+    }
+    .reveal { opacity:0; transform:translateY(22px); transition:opacity .5s ease,transform .5s ease }
+    .reveal.visible { opacity:1; transform:translateY(0) }
+
+    /* ===== RESPONSIVE ===== */
+    @media(max-width:768px) {
+      .top-nav { padding:0 16px }
+      .nav-title { display:none }
+      .hero { padding:90px 16px 56px }
+      .page { padding:36px 16px 60px }
+      .cat-grid { grid-template-columns:1fr }
+      .cat-tile.active { grid-column:1 }
+      .conn-grid { grid-template-columns:1fr }
+      .summary-grid { grid-template-columns:1fr }
+      .netnam-pillars { grid-template-columns:1fr }
+      .netnam-pillar { border-right:none; border-bottom:1px solid var(--gray-2) }
+      .stat-row { grid-template-columns:repeat(2,1fr) }
+      .bottom-nav { flex-direction:column }
+      .bnav-btn { width:100%; justify-content:center }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <nav class="top-nav">
+    <div class="nav-left">
+      <a href="index.html" class="nav-back">← Trang chủ</a>
+      <span class="nav-sep">/</span>
+      <span class="nav-title">Module 01 · Hiểu về NetNam & Dịch vụ</span>
+    </div>
+    <div class="nav-right">
+      <a href="02-nhan-dien-dich-vu.html" class="nav-btn prim">Module 02 →</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="module-badge">Module 01 / 07 · Nền tảng</div>
+      <h1>🏢 Hiểu về NetNam & Dịch vụ</h1>
+      <p class="subtitle">
+        NetNam là ai, cung cấp gì và SA cần nhìn dịch vụ theo góc độ nào —
+        đây là nền tảng để đọc đúng mọi hồ sơ, BOM và task phía sau.
+      </p>
+      <div class="hero-meta">
+        <div class="meta-chip">⏱ 25–30 phút</div>
+        <div class="meta-chip">📦 5 nhóm dịch vụ</div>
+        <div class="meta-chip">🖼 4 sơ đồ kết nối</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- INTRO -->
+    <div class="intro-box reveal" style="margin-bottom:52px">
+      <p>
+        Sales Admin <strong>không cần hiểu kỹ thuật sâu như kỹ sư triển khai</strong>,
+        nhưng cần hiểu đủ để <strong>nhận diện dịch vụ, đọc đúng hồ sơ và phối hợp đúng bộ phận</strong>.
+        Module này giải thích NetNam là ai, đang cung cấp những nhóm dịch vụ nào, và cách SA nên nhìn
+        các dịch vụ đó trong công việc hàng ngày — không phải từ góc độ kỹ thuật, mà từ góc độ
+        hồ sơ, hợp đồng và điều phối.
+      </p>
+    </div>
+
+    <!-- SECTION 1.1: HIỂU VỀ NETNAM -->
+    <div class="block reveal">
+      <div class="block-label">Mục 1.1</div>
+      <div class="block-title">Hiểu về NetNam</div>
+      <div class="block-sub">Định vị, thế mạnh và cách NetNam cung cấp dịch vụ cho doanh nghiệp.</div>
+
+      <!-- Stats -->
+      <div class="stat-row" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="stat-value">1994</div>
+          <div class="stat-label">Năm thành lập — một trong những ISP tiên phong VN</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">3+</div>
+          <div class="stat-label">Văn phòng/chi nhánh: Hà Nội, HCM, Đà Nẵng</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">24/7</div>
+          <div class="stat-label">Hỗ trợ vận hành liên tục 365 ngày/năm</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">SG · HK</div>
+          <div class="stat-label">Điểm kết nối quốc tế Singapore & Hồng Kông</div>
+        </div>
+      </div>
+
+      <!-- NetNam card -->
+      <div class="netnam-card" style="margin-bottom:24px">
+        <div class="netnam-card-header">
+          <div class="netnam-logo-circle">🌐</div>
+          <div>
+            <h3>Công ty Cổ phần NetNam</h3>
+            <p>Đối tác cung cấp dịch vụ Internet và quản trị CNTT toàn diện cho doanh nghiệp,<br>
+            tổ chức trong và ngoài nước. Lấy khách hàng làm trọng tâm.</p>
+          </div>
+        </div>
+        <div class="netnam-pillars">
+          <div class="netnam-pillar">
+            <div class="pillar-icon">🎯</div>
+            <div class="pillar-title">Thiết kế theo nhu cầu thực tế</div>
+            <div class="pillar-text">NetNam không bán sản phẩm "đóng hộp" — giải pháp được thiết kế
+            theo đặc thù của từng khách hàng, không dập khuôn.</div>
+          </div>
+          <div class="netnam-pillar">
+            <div class="pillar-icon">🔒</div>
+            <div class="pillar-title">Ổn định, an toàn, bảo mật</div>
+            <div class="pillar-text">Cam kết dịch vụ ổn định với hỗ trợ 24/7/365. Hạ tầng kết nối
+            quốc tế giảm thiểu rủi ro gián đoạn cho khách hàng doanh nghiệp.</div>
+          </div>
+          <div class="netnam-pillar">
+            <div class="pillar-icon">📦</div>
+            <div class="pillar-title">Giải pháp tổng thể, không đơn lẻ</div>
+            <div class="pillar-text">NetNam thường cung cấp gói dịch vụ gồm kết nối, hạ tầng,
+            vận hành, hỗ trợ kỹ thuật, bảo mật và thủ tục triển khai đi kèm.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note-box" style="margin-bottom:16px">
+        <strong>Điểm quan trọng cho SA:</strong> NetNam không chỉ bán một đường truyền hay một thiết bị
+        riêng lẻ. Khi đọc hồ sơ, SA cần nhìn toàn bộ <strong>gói dịch vụ tổng thể</strong> mà khách hàng mua —
+        bao gồm kết nối, hạ tầng, vận hành, hỗ trợ kỹ thuật, bảo mật và các thủ tục triển khai đi kèm.
+      </div>
+
+      <div class="sales-quote">
+        <div class="sales-quote-label">💬 Cách SA nên hiểu về NetNam</div>
+        <blockquote>
+          NetNam có hạ tầng từ <strong>Hà Nội, Đà Nẵng đến TP.HCM</strong> và điểm kết nối quốc tế tại
+          <strong>Singapore và Hồng Kông</strong>. Điều này cho phép NetNam cung cấp dịch vụ kết nối ổn định
+          cho <strong>khách sạn, sự kiện, tổ chức và tập đoàn đa quốc gia</strong> với mạng lưới rộng khắp.
+        </blockquote>
+      </div>
+    </div>
+
+    <!-- SECTION 1.2: CÁC NHÓM DỊCH VỤ -->
+    <div class="block reveal">
+      <div class="block-label">Mục 1.2</div>
+      <div class="block-title">NetNam đang cung cấp những nhóm dịch vụ gì?</div>
+      <div class="block-sub">
+        SA không cần học thuộc từng dịch vụ theo hướng kỹ thuật sâu, mà cần
+        <strong>nhận diện được dịch vụ thuộc nhóm nào</strong>, liên quan đến loại hồ sơ nào
+        và khi xử lý hợp đồng/BOM/task cần chú ý thông tin gì.
+        <br>Click vào từng nhóm để xem chi tiết.
+      </div>
+
+      <div class="cat-grid">
+
+        <!-- NHÓM 1: KẾT NỐI -->
+        <div class="cat-tile ct1 reveal">
+          <div class="cat-header">
+            <div class="cat-icon">🔗</div>
+            <div class="cat-num">Nhóm 01</div>
+            <div class="cat-name">Dịch vụ Kết nối</div>
+            <div class="cat-brief">Internet riêng, kênh truyền, SD-WAN, Cloud Connect — lớp nền tảng của mọi giải pháp.</div>
+          </div>
+          <div class="cat-expand-hint">▼ Xem chi tiết</div>
+          <div class="cat-detail">
+            <div class="cat-detail-inner">
+              <div class="cat-service-list">
+                <h5>Danh sách dịch vụ</h5>
+                <div class="service-tags">
+                  <span class="service-tag"><span class="dot" style="background:#0078D4"></span>Kênh truyền Internet riêng biệt (Premium DIA)</span>
+                  <span class="service-tag"><span class="dot" style="background:#0078D4"></span>Giải pháp dự phòng 5G2B & LEO</span>
+                  <span class="service-tag"><span class="dot" style="background:#0078D4"></span>Dịch vụ truyền số liệu (MPLS)</span>
+                  <span class="service-tag"><span class="dot" style="background:#0078D4"></span>SD-WAN</span>
+                  <span class="service-tag"><span class="dot" style="background:#0078D4"></span>Kết nối đám mây (Cloud Connect)</span>
+                  <span class="service-tag"><span class="dot" style="background:#0078D4"></span>Giám sát lưu lượng hệ thống mạng</span>
+                </div>
+              </div>
+
+              <div class="note-box" style="margin-bottom:16px">
+                Đây là nhóm <strong>dịch vụ nền tảng</strong>. Nhiều dịch vụ khác như quản trị hạ tầng,
+                bảo mật, giám sát hay cloud thường vẫn cần một lớp kết nối ổn định bên dưới.
+                Khi gặp nhóm này, đây thường là phần chiếm nhiều chi phí nhất trong BOM.
+              </div>
+
+              <div class="sa-checklist">
+                <h5>SA cần kiểm tra tối thiểu</h5>
+                <ul>
+                  <li>Dịch vụ là Internet/DIA, MPLS/truyền số liệu, SD-WAN hay Cloud Connect?</li>
+                  <li>Có bao nhiêu điểm kết nối và địa chỉ từng điểm là gì?</li>
+                  <li>Băng thông mỗi điểm là bao nhiêu?</li>
+                  <li>Có yêu cầu IP public tĩnh, routing, VLAN hoặc cổng bàn giao không?</li>
+                  <li>Site thuộc ONNET hay OFFNET?</li>
+                  <li>Có cần thuê kênh từ ISP/đối tác không?</li>
+                  <li>Có backup link hoặc tuyến dự phòng không?</li>
+                  <li>Điểm bàn giao dịch vụ nằm tại đâu: rack khách hàng, phòng server, tầng kỹ thuật, cổng tòa nhà hay data center?</li>
+                  <li>BOM/hợp đồng/phụ lục/task triển khai đã thể hiện đúng băng thông, địa điểm, thời hạn dịch vụ, chi phí thuê kênh và phạm vi bàn giao chưa?</li>
+                </ul>
+              </div>
+
+              <div class="cat-sales-note">
+                <strong>💡 SA cần nhớ:</strong> Nhóm Kết nối thường liên quan trực tiếp đến
+                băng thông, địa điểm triển khai, IP, thuê kênh, backup link, vị trí bàn giao,
+                thời gian triển khai, BOM, hợp đồng và phối hợp với ISP/đối tác hạ tầng.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NHÓM 2: QUẢN TRỊ HẠ TẦNG -->
+        <div class="cat-tile ct2 reveal">
+          <div class="cat-header">
+            <div class="cat-icon">🖥️</div>
+            <div class="cat-num">Nhóm 02</div>
+            <div class="cat-name">Quản trị Hạ tầng CNTT toàn diện</div>
+            <div class="cat-brief">Vận hành, giám sát, bảo trì hệ thống IT — giảm tải cho đội IT nội bộ của khách hàng.</div>
+          </div>
+          <div class="cat-expand-hint">▼ Xem chi tiết</div>
+          <div class="cat-detail">
+            <div class="cat-detail-inner">
+              <div class="cat-service-list">
+                <h5>Danh sách dịch vụ</h5>
+                <div class="service-tags">
+                  <span class="service-tag"><span class="dot" style="background:#107C10"></span>Quản lý hạ tầng CNTT</span>
+                  <span class="service-tag"><span class="dot" style="background:#107C10"></span>Bảo trì hệ thống CNTT</span>
+                  <span class="service-tag"><span class="dot" style="background:#107C10"></span>Giám sát hạ tầng & ứng dụng</span>
+                  <span class="service-tag"><span class="dot" style="background:#107C10"></span>Quản trị SD-WAN</span>
+                  <span class="service-tag"><span class="dot" style="background:#107C10"></span>Quản trị hệ thống Email doanh nghiệp</span>
+                  <span class="service-tag"><span class="dot" style="background:#107C10"></span>Quản lý truy cập Internet (HSIA)</span>
+                  <span class="service-tag"><span class="dot" style="background:#107C10"></span>NetCloudX</span>
+                  <span class="service-tag"><span class="dot" style="background:#107C10"></span>Hỗ trợ kỹ thuật trực tiếp/từ xa</span>
+                  <span class="service-tag"><span class="dot" style="background:#107C10"></span>Hỗ trợ CNTT tại chỗ (onsite)</span>
+                </div>
+              </div>
+
+              <div class="sa-checklist">
+                <h5>SA cần chú ý</h5>
+                <ul>
+                  <li>Phạm vi quản trị gồm những thiết bị/hệ thống nào?</li>
+                  <li>Hình thức hỗ trợ: từ xa, trực tiếp hay onsite?</li>
+                  <li>Thời gian hỗ trợ: giờ hành chính hay 24/7?</li>
+                  <li>SLA phản hồi/xử lý là bao lâu?</li>
+                  <li>Có báo cáo định kỳ không? Tần suất ra sao?</li>
+                  <li>Có nhân sự onsite không? Số lượng/thời gian?</li>
+                  <li>SOW đã mô tả rõ NetNam làm gì và khách hàng phối hợp gì chưa?</li>
+                </ul>
+              </div>
+
+              <div class="cat-sales-note">
+                <strong>💡 SA cần nhớ:</strong> Nhóm này thường cần chú ý về <strong>phạm vi quản trị,
+                SLA, hình thức hỗ trợ, báo cáo định kỳ và nội dung trong SOW</strong>.
+                Không chuyển bước chỉ vì đã có tên dịch vụ — phải làm rõ phạm vi cụ thể.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NHÓM 3: AN NINH MẠNG -->
+        <div class="cat-tile ct3 reveal">
+          <div class="cat-header">
+            <div class="cat-icon">🛡️</div>
+            <div class="cat-num">Nhóm 03</div>
+            <div class="cat-name">Dịch vụ An ninh mạng</div>
+            <div class="cat-brief">Giám sát, đánh giá, kiểm thử bảo mật — tăng cường an toàn thông tin cho hệ thống.</div>
+          </div>
+          <div class="cat-expand-hint">▼ Xem chi tiết</div>
+          <div class="cat-detail">
+            <div class="cat-detail-inner">
+              <div class="cat-service-list">
+                <h5>Danh sách dịch vụ</h5>
+                <div class="service-tags">
+                  <span class="service-tag"><span class="dot" style="background:#D83B01"></span>NetGuardX — Giám sát An ninh mạng 24/7</span>
+                  <span class="service-tag"><span class="dot" style="background:#D83B01"></span>Tư vấn tuân thủ pháp lý</span>
+                  <span class="service-tag"><span class="dot" style="background:#D83B01"></span>Đánh giá rủi ro bảo mật</span>
+                  <span class="service-tag"><span class="dot" style="background:#D83B01"></span>Kiểm thử bảo mật (Pentest)</span>
+                </div>
+              </div>
+
+              <div class="sa-checklist">
+                <h5>SA cần chú ý</h5>
+                <ul>
+                  <li>Dịch vụ là giám sát 24/7, tư vấn tuân thủ, đánh giá rủi ro hay kiểm thử bảo mật?</li>
+                  <li>Phạm vi gồm hệ thống/thiết bị nào?</li>
+                  <li>Có báo cáo kết quả không? Dạng báo cáo gì?</li>
+                  <li>Có cam kết thời gian cảnh báo/ứng phó không?</li>
+                  <li>Có yêu cầu tuân thủ pháp lý hoặc tiêu chuẩn nào (ISO, PCI-DSS...) không?</li>
+                  <li>Có thông tin nhạy cảm cần xử lý bảo mật trong hồ sơ không?</li>
+                </ul>
+              </div>
+
+              <div class="cat-sales-note">
+                <strong>💡 SA cần nhớ:</strong> Nhóm An ninh mạng thường đi kèm yêu cầu
+                <strong>bảo mật thông tin</strong> — cần chú ý cách xử lý hồ sơ, không chia sẻ
+                thông tin khách hàng và hệ thống ra ngoài phạm vi cần thiết.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NHÓM 4: CÔNG NGHỆ SỰ KIỆN -->
+        <div class="cat-tile ct4 reveal">
+          <div class="cat-header">
+            <div class="cat-icon">🎪</div>
+            <div class="cat-num">Nhóm 04</div>
+            <div class="cat-name">Dịch vụ Công nghệ Sự kiện</div>
+            <div class="cat-brief">Internet, Wi-Fi, AR-VR, Livestream, Voting, QR Check-In — trải nghiệm công nghệ cho người tham dự.</div>
+          </div>
+          <div class="cat-expand-hint">▼ Xem chi tiết</div>
+          <div class="cat-detail">
+            <div class="cat-detail-inner">
+              <div class="cat-service-list">
+                <h5>Danh sách dịch vụ</h5>
+                <div class="service-tags">
+                  <span class="service-tag"><span class="dot" style="background:#FFB900"></span>Internet & Wi-Fi sự kiện</span>
+                  <span class="service-tag"><span class="dot" style="background:#FFB900"></span>Wifi CX</span>
+                  <span class="service-tag"><span class="dot" style="background:#FFB900"></span>AR-VR</span>
+                  <span class="service-tag"><span class="dot" style="background:#FFB900"></span>Livestreaming</span>
+                  <span class="service-tag"><span class="dot" style="background:#FFB900"></span>Photobooth</span>
+                  <span class="service-tag"><span class="dot" style="background:#FFB900"></span>Web ticket</span>
+                  <span class="service-tag"><span class="dot" style="background:#FFB900"></span>Voting</span>
+                  <span class="service-tag"><span class="dot" style="background:#FFB900"></span>QR Check-In</span>
+                  <span class="service-tag"><span class="dot" style="background:#FFB900"></span>Photo AI Search</span>
+                </div>
+              </div>
+
+              <div class="sa-checklist">
+                <h5>SA cần chú ý</h5>
+                <ul>
+                  <li>Sự kiện diễn ra ở đâu, ngày nào, trong bao lâu?</li>
+                  <li>Dự kiến bao nhiêu người tham dự?</li>
+                  <li>Cần Internet/Wi-Fi hay thêm các dịch vụ event tech khác?</li>
+                  <li>Có cần nhân sự trực onsite không?</li>
+                  <li>Có thiết bị, đường truyền, vật tư nào cần chuẩn bị?</li>
+                  <li>Mốc setup, chạy thử, vận hành và nghiệm thu là khi nào?</li>
+                  <li>Báo giá/hợp đồng đã tách rõ từng hạng mục dịch vụ chưa?</li>
+                </ul>
+              </div>
+
+              <div class="cat-sales-note">
+                <strong>💡 SA cần nhớ:</strong> Nhóm sự kiện thường có <strong>nhiều hạng mục nhỏ</strong>
+                trong báo giá/hợp đồng — cần tách rõ từng dịch vụ, thiết bị và nhân công.
+                Mốc thời gian setup/vận hành/nghiệm thu phải thể hiện rõ trong hợp đồng.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NHÓM 5: DỊCH VỤ KHÁC -->
+        <div class="cat-tile ct5 reveal">
+          <div class="cat-header">
+            <div class="cat-icon">📺</div>
+            <div class="cat-num">Nhóm 05</div>
+            <div class="cat-name">Dịch vụ Khác (IPTV & TV Casting)</div>
+            <div class="cat-brief">Giải trí và hiển thị nội dung cho khách sạn, tòa nhà — nâng trải nghiệm người dùng cuối.</div>
+          </div>
+          <div class="cat-expand-hint">▼ Xem chi tiết</div>
+          <div class="cat-detail">
+            <div class="cat-detail-inner">
+              <div class="cat-service-list">
+                <h5>Danh sách dịch vụ</h5>
+                <div class="service-tags">
+                  <span class="service-tag"><span class="dot" style="background:#8764B8"></span>IPTV</span>
+                  <span class="service-tag"><span class="dot" style="background:#8764B8"></span>TV Casting</span>
+                </div>
+              </div>
+
+              <div class="sa-checklist">
+                <h5>SA cần chú ý</h5>
+                <ul>
+                  <li>Khách hàng cần IPTV, TV Casting hay cả hai?</li>
+                  <li>Có bao nhiêu phòng/TV/thiết bị cần triển khai?</li>
+                  <li>Thiết bị do NetNam, khách hàng hay bên thứ ba cung cấp?</li>
+                  <li>Có yêu cầu tích hợp với hệ thống hiện có của khách sạn không?</li>
+                  <li>Có yêu cầu tùy chỉnh giao diện/nội dung không?</li>
+                  <li>Phạm vi bảo trì/hỗ trợ sau triển khai là gì?</li>
+                </ul>
+              </div>
+
+              <div class="cat-sales-note">
+                <strong>💡 SA cần nhớ:</strong> Nhóm này hay gặp tại <strong>khách sạn và tòa nhà</strong>.
+                Cần xác định rõ số lượng phòng/thiết bị, nguồn cung cấp thiết bị và
+                điều kiện triển khai tại địa điểm của khách hàng.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end cat-grid -->
+    </div><!-- end block -->
+
+    <!-- SECTION: MINH HỌA CONNECTIVITY -->
+    <div class="block reveal">
+      <div class="block-label">Minh họa nhanh</div>
+      <div class="block-title">🔗 Các mô hình Connectivity cốt lõi của NetNam</div>
+      <div class="block-sub">
+        SA không cần phân tích sơ đồ mạng, nhưng cần <strong>nhận ra dịch vụ đang thuộc loại kết nối nào</strong>
+        để hiểu thông tin nào ảnh hưởng đến chi phí, tiến độ và phạm vi bàn giao.
+        Click vào ảnh để phóng to.
+      </div>
+
+      <div class="conn-grid">
+
+        <!-- DIA/Internet -->
+        <div class="conn-card reveal">
+          <div class="conn-card-label">
+            <span class="conn-badge" style="background:rgba(0,120,212,.1);color:#0078D4">Internet/DIA</span>
+            <div>
+              <div class="conn-card-title">Internet doanh nghiệp đa upstream</div>
+              <div class="conn-card-desc">Trong nước & quốc tế</div>
+            </div>
+          </div>
+          <div class="section-img-block">
+            <img src="vi-du-dich-vu/internet-da-upstream-trong-nuoc-quoc-te.png"
+                 alt="Internet đa upstream trong nước và quốc tế">
+            <div class="img-caption">Kết nối Internet qua nhiều hướng upstream — tăng độ ổn định</div>
+          </div>
+          <div class="conn-sa-note">
+            <strong>SA chú ý:</strong> băng thông, IP public tĩnh, SLA, địa điểm triển khai, backup link và thời hạn dịch vụ.
+          </div>
+        </div>
+
+        <!-- MPLS 2 điểm -->
+        <div class="conn-card reveal">
+          <div class="conn-card-label">
+            <span class="conn-badge" style="background:rgba(16,124,16,.1);color:#107C10">MPLS / Truyền số liệu</span>
+            <div>
+              <div class="conn-card-title">Kênh truyền số liệu giữa 2 điểm</div>
+              <div class="conn-card-desc">Qua NetNam Core</div>
+            </div>
+          </div>
+          <div class="section-img-block">
+            <img src="vi-du-dich-vu/mpls-2-diem-kh-netnam-core.png"
+                 alt="MPLS 2 điểm khách hàng qua NetNam Core">
+            <div class="img-caption">Kết nối riêng point-to-point giữa 2 site qua NetNam Core</div>
+          </div>
+          <div class="conn-sa-note">
+            <strong>SA chú ý:</strong> điểm đầu, điểm cuối, băng thông, thiết bị bàn giao tại mỗi site và có phát sinh thuê kênh không.
+          </div>
+        </div>
+
+        <!-- MPLS liên vùng -->
+        <div class="conn-card reveal">
+          <div class="conn-card-label">
+            <span class="conn-badge" style="background:rgba(135,100,184,.1);color:#8764B8">MPLS Liên vùng</span>
+            <div>
+              <div class="conn-card-title">MPLS liên vùng Hà Nội – Hồ Chí Minh</div>
+              <div class="conn-card-desc">Qua 2 Core NetNam</div>
+            </div>
+          </div>
+          <div class="section-img-block">
+            <img src="vi-du-dich-vu/mpls-ha-noi-hcm-2-core-netnam.png"
+                 alt="MPLS Hà Nội Hồ Chí Minh qua 2 core NetNam">
+            <div class="img-caption">Kết nối đa vùng địa lý — nhiều đầu mối triển khai và ISP</div>
+          </div>
+          <div class="conn-sa-note">
+            <strong>SA chú ý:</strong> địa chỉ site từng vùng, tiến độ khảo sát từng đầu, phản hồi ISP/đối tác và điều kiện nghiệm thu từng site.
+          </div>
+        </div>
+
+        <!-- Cloud Connect -->
+        <div class="conn-card reveal">
+          <div class="conn-card-label">
+            <span class="conn-badge" style="background:rgba(0,188,242,.1);color:#0078D4">Cloud Connect</span>
+            <div>
+              <div class="conn-card-title">Kết nối Cloud quốc tế</div>
+              <div class="conn-card-desc">HCM – Singapore qua NetNam Core</div>
+            </div>
+          </div>
+          <div class="section-img-block">
+            <img src="vi-du-dich-vu/cloud-connect-hcm-singapore-netnam-core.png"
+                 alt="Cloud Connect HCM Singapore qua NetNam Core">
+            <div class="img-caption">Kết nối từ site VN lên cloud/DC quốc tế — ổn định hơn Internet thông thường</div>
+          </div>
+          <div class="conn-sa-note">
+            <strong>SA chú ý:</strong> điểm kết nối tại VN, cloud/DC đích, băng thông, thời hạn dịch vụ và thông tin kỹ thuật cần xác nhận với Techsales.
+          </div>
+        </div>
+
+      </div><!-- end conn-grid -->
+    </div>
+
+    <!-- SUMMARY DARK CARD -->
+    <div class="summary-card reveal" style="margin-bottom:32px">
+      <h3>📌 Tóm tắt Module 01</h3>
+      <p class="summary-sub">3 điều SA cần nhớ sau khi hoàn thành module này.</p>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-item-icon">🏢</div>
+          <div class="summary-item-title">NetNam bán giải pháp, không bán đơn lẻ</div>
+          <div class="summary-item-text">SA cần nhìn toàn bộ gói dịch vụ — kết nối, hạ tầng, vận hành, hỗ trợ, bảo mật — không chỉ tên một dịch vụ.</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-icon">🗂️</div>
+          <div class="summary-item-title">5 nhóm dịch vụ — mỗi nhóm có checklist riêng</div>
+          <div class="summary-item-text">Kết nối → Quản trị CNTT → An ninh mạng → Sự kiện → IPTV/TV Casting. Mỗi nhóm cần thông tin khác nhau khi xử lý hồ sơ.</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-icon">🔗</div>
+          <div class="summary-item-title">Connectivity là lớp nền cho mọi thứ</div>
+          <div class="summary-item-text">Nhóm dịch vụ Kết nối thường là thành phần chi phí lớn nhất. SA cần nắm rõ mô hình kết nối nào đang áp dụng trước khi đọc BOM.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <a href="index.html" class="bnav-btn">← Trang chủ</a>
+      <span class="bnav-center">Module 01 / 07</span>
+      <a href="02-nhan-dien-dich-vu.html" class="bnav-btn next">Module 02: Nhận diện & Nhớ nhanh dịch vụ →</a>
+    </div>
+
+  </main>
+
+  <!-- LIGHTBOX OVERLAY — phải đứng trước <script> -->
+  <div class="lightbox-overlay" id="lightboxOverlay">
+    <div class="lightbox-img-wrap">
+      <button class="lightbox-close" onclick="closeLightbox()" aria-label="Đóng">✕</button>
+      <img src="" alt="" id="lbImg">
+      <div class="lightbox-caption" id="lbCaption"></div>
+    </div>
+  </div>
+
+  <script>
+    // ===== SCROLL REVEAL =====
+    const io = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // ===== CATEGORY TILES =====
+    const tiles = document.querySelectorAll('.cat-tile');
+    tiles.forEach(tile => {
+      tile.addEventListener('click', function() {
+        const wasActive = this.classList.contains('active');
+        tiles.forEach(t => {
+          t.classList.remove('active');
+          const hint = t.querySelector('.cat-expand-hint');
+          if (hint) hint.textContent = '▼ Xem chi tiết';
+        });
+        if (!wasActive) {
+          this.classList.add('active');
+          const hint = this.querySelector('.cat-expand-hint');
+          if (hint) hint.textContent = '▲ Thu gọn';
+          setTimeout(() => this.scrollIntoView({ behavior:'smooth', block:'nearest' }), 100);
+        }
+      });
+    });
+    // Auto-open nhóm đầu tiên
+    setTimeout(() => {
+      const first = tiles[0];
+      if (first) {
+        first.classList.add('active');
+        const hint = first.querySelector('.cat-expand-hint');
+        if (hint) hint.textContent = '▲ Thu gọn';
+      }
+    }, 800);
+
+    // ===== LIGHTBOX =====
+    const lbOverlay = document.getElementById('lightboxOverlay');
+    const lbImg     = document.getElementById('lbImg');
+    const lbCaption = document.getElementById('lbCaption');
+
+    function openLightbox(src, alt) {
+      lbImg.src = src;
+      lbCaption.textContent = alt || '';
+      lbOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      lbOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+      setTimeout(() => { lbImg.src = ''; }, 350);
+    }
+
+    document.querySelectorAll('.section-img-block img').forEach(img => {
+      img.addEventListener('click', () => openLightbox(img.src, img.alt));
+    });
+    if (lbOverlay) {
+      lbOverlay.addEventListener('click', e => { if (e.target === lbOverlay) closeLightbox(); });
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+  </script>
+
+</body>
+</html>
